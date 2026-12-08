@@ -48,7 +48,35 @@ header::before{inset:0 0 -30px;background:linear-gradient(to bottom,var(--room),
 #where{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #where button{text-decoration:underline;text-underline-offset:3px;font-weight:700;min-height:32px}
 @media(max-height:520px){#title{font-size:22px;-webkit-line-clamp:1;max-width:none}#artist{font-size:14px;margin-top:2px}#now .row,#browse .row{margin-top:4px}footer{padding-block:12px}header{padding-block:10px}}
-#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));background:#14201f;color:#fff;padding:12px 16px;border-radius:6px}
+#panel{position:fixed;inset:var(--head,80px) 0 var(--foot,150px);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(20px,4vw,64px);padding:0 var(--pad);visibility:hidden;opacity:0;transform:translateY(40px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s;pointer-events:none}
+.panel #panel{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
+#veil{position:fixed;inset:0;background:var(--room);opacity:0;transition:opacity .5s,background .6s;pointer-events:none}
+.panel #veil{opacity:.4}
+.panel #browse{visibility:hidden}
+#lyr{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:24vh 0;-webkit-mask:linear-gradient(transparent,#000 14%,#000 84%,transparent);mask:linear-gradient(transparent,#000 14%,#000 84%,transparent)}
+#lyr::-webkit-scrollbar{display:none}
+#lyr :is(button,p){display:block;width:100%;max-width:26ch;text-align:left;font-weight:750;font-stretch:112%;font-size:clamp(21px,2.5vw,38px);line-height:1.18;padding:.26em 0;opacity:.66;transition:opacity .3s;text-wrap:balance}
+#lyr button:hover{opacity:.85}
+#lyr .on,#lyr.fija p{opacity:1}
+#lyr.fija p{font-size:clamp(18px,1.7vw,25px);font-weight:600;max-width:40ch}
+#lyr .nota{font-size:20px;font-weight:600;max-width:34ch;opacity:1}
+#lyr .fuente{font-size:14px;font-weight:500;margin-top:28px;opacity:.85;font-stretch:100%}
+#lyr a{color:inherit}
+#cola{display:flex;flex-direction:column;min-height:0;padding-bottom:12px}
+#cola h2{font-size:18px;font-weight:750;margin:6px 0 10px}
+#cola ul{list-style:none;padding:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:currentColor transparent}
+#cola li button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:7px 6px;border-radius:6px;text-align:left}
+#cola li button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#cola img,#cola canvas{width:44px;height:44px;border-radius:3px;display:block;background:color-mix(in srgb,var(--ink) 15%,transparent)}
+#cola span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cola b{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#colaNota{font-size:14px;margin-top:8px}
+#open{display:flex;align-items:center;gap:8px;margin-left:10px;height:44px;padding:0 16px 0 12px}
+#open svg{width:20px;height:20px;fill:currentColor;transition:transform .35s}
+.panel #open svg{transform:rotate(180deg)}
+@media(max-width:760px){#panel{grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);gap:8px}#lyr{padding:12vh 0}#open{margin-left:auto;width:44px;padding:0;justify-content:center}#open span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.panel #browse{display:none}#link{flex-basis:100%;margin-left:4px}}
+@media(prefers-reduced-motion:reduce){#panel,#veil,#open svg{transition:none}}
+#toast{width:max-content;position:fixed;left:50%;top:84px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));background:#14201f;color:#fff;padding:12px 16px;border-radius:6px}
 dialog{margin:auto;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:10px;padding:28px;background:#fff;color:#14201f}
 dialog::backdrop{background:#14201f99}
 dialog h2{font-stretch:125%;font-weight:800;font-size:24px;line-height:1.15;margin-bottom:14px}
@@ -86,6 +114,12 @@ dialog a{color:inherit}
 <body>
 <canvas id="stage" tabindex="0" aria-label="Tornamesa y caja de discos. Flechas izquierda y derecha para hojear, Enter para poner el disco, espacio para pausar."></canvas>
 
+<div id="veil"></div>
+<section id="panel" aria-label="Letra y siguientes canciones">
+  <div id="lyr" tabindex="0" aria-label="Letra"></div>
+  <div id="cola"><h2>Siguientes canciones</h2><ul id="colaLista"></ul><p id="colaNota" hidden></p></div>
+</section>
+
 <header>
   <div class="brand">Huacal</div>
   <input id="search" class="field" type="search" placeholder="Buscar canción" aria-label="Buscar canción en Spotify" hidden>
@@ -114,6 +148,7 @@ dialog a{color:inherit}
       <button class="ico" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4l11 8L4 20z"/></svg></button>
       <span id="time"></span>
       <input id="vol" type="range" min="0" max="1" step=".01" value=".7" aria-label="Volumen">
+      <button id="open" class="solid" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500 21 15.500 18.500 18 12 11.500 5.500 18 3 15.500z"/></svg><span>Letra</span></button>
       <a id="link" target="_blank" rel="noopener" hidden>Abrir en Spotify</a>
     </div>
   </section>
@@ -162,7 +197,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 /* ───────── Configuración ───────── */
 const CLIENT_ID = '7bf9bf88e0f541ae80f7a3b913ce7361'; // es público por diseño (PKCE). Nunca pongas aquí el Client Secret
 const CRATE_SIZE = 20;           // discos en la caja (máx. 50)
-const SCOPES = 'streaming user-read-email user-read-private user-top-read user-library-read user-read-playback-state user-modify-playback-state';
+const SCOPES = 'streaming user-read-email user-read-private user-top-read user-library-read user-read-playback-state user-read-currently-playing user-modify-playback-state';
 
 const $ = id => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
@@ -239,7 +274,7 @@ async function api(path, method='GET', body, retry=true){
   }
   return j;
 }
-const fromApi = t => ({ uri:t.uri, name:t.name, artist:t.artists?.map(a=>a.name).join(', ')||t.show?.name||'', dur:t.duration_ms, album:t.album?.name||'',
+const fromApi = t => ({ uri:t.uri, name:t.name, artist:t.artists?.map(a=>a.name).join(', ')||t.show?.name||'', dur:t.duration_ms, album:t.album?.name||'', thumb:(t.album||t).images?.at(-1)?.url,
   img:((t.album||t).images?.find(i=>i.width&&i.width<=640)||(t.album||t).images?.[0])?.url, url:t.external_urls?.spotify });
 
 /* ───────── Reproductor real (Web Playback SDK) ───────── */
@@ -323,6 +358,7 @@ function makeSpotify(){
     async prev(){ return remote?far('me/player/previous?'+dev(),'POST'):sdk?.previousTrack(); },
     volume(v){ if(!remote) return sdk?.setVolume(v); clearTimeout(volT); volT=setTimeout(()=>remote&&run(()=>far(`me/player/volume?volume_percent=${Math.round(v*100)}&`+dev())),250); },
     async bring(){ sdk?.activateElement?.(); await far('me/player','PUT',{device_ids:[device],play:true}); },
+    async queue(){ const j=await api('me/player/queue'), seen=new Set([S.cur?.uri]); return (j?.queue||[]).filter(t=>t&&!seen.has(t.uri)&&seen.add(t.uri)).map(fromApi); },
     kill(){ dead=true; clearTimeout(pollT); document.removeEventListener('visibilitychange',wake); setRemote(null); sdk?.disconnect(); spotify=null; }
   };
 }
@@ -371,6 +407,7 @@ function makeDemo(){
       ctx.resume(); list=l; go(i); },
     toggle(){ ctx?.resume(); setClock(position(),!S.playing); }, pause(){ setClock(position(),false); },
     seek(ms){ step=-1; setClock(ms,S.playing); }, next:()=>go(idx+1), prev:()=>position()>3000?api_.seek(0):go(idx-1),
+    async queue(){ return list.map((_,i)=>list[(idx+1+i)%list.length]).slice(0,-1); },
     volume:v=>{ if(out) out.gain.value=v*.8; }, kill(){ clearInterval(timer); ctx?.close(); }
   };
   return api_;
@@ -810,7 +847,7 @@ let onDeck=null; const flying=[]; let armHold=0;
 const deckPos=()=>deck.localToWorld(new THREE.Vector3(C.x,DISC_Y,C.z));
 function cratePos(i){ const p=crate.localToWorld(new THREE.Vector3(0,.4+SL/2,zOf(clamp(i,0,Math.max(0,S.tracks.length-1))))); return p; }
 function setCurrent(t){
-  if(t===S.cur) return; prepare(t); 
+  if(t===S.cur) return; queueMicrotask(()=>{ if(panelOpen) fillPanel(); }); prepare(t); 
   const old=onDeck, oldIdx=S.tracks.indexOf(S.cur); S.cur=t;
   if(old){ if(calm){ scene.remove(old); old.userData.dispose(); } else flying.push({o:old,t:0,out:true,a:old.position.clone(),b:cratePos(oldIdx<0?S.sel:oldIdx)}); }
   // si venía volando otro disco hacia la tornamesa, se descarta su aterrizaje
@@ -827,7 +864,7 @@ function paintRoom(){ const w=worldOf(S.cur); if(w!==worldKey) setWorld(w); cons
   if(!w) document.documentElement.style.setProperty('--room','#'+roomTarget.getHexString()); }
 
 /* Encuadre */
-let spread=null;
+let spread=null, offY=0, rise=0;
 function resize(){
   const w=innerWidth,h=innerHeight,tall=w/h<.95; renderer.setSize(w,h,false); sizeBuffers(w,h); camera.aspect=w/h;
   if(tall){ deck.position.set(0,deck.position.y,-3.3); crate.position.set(0,crate.position.y,2.3); crate.rotation.y=0; }
@@ -841,7 +878,8 @@ function resize(){
   const tgt=new THREE.Vector3(0,.8,tall?-.3:-.05), dir=tall?new THREE.Vector3(0,worldKey?.78:.95,1):new THREE.Vector3(0,worldKey?(live[worldKey].w.pitch||.44):.68,1); dir.normalize();
   if(spread&&!calm&&spread.tall===tall) spread.goal=dir; else spread={dir:dir.clone(),goal:dir}; Object.assign(spread,{tgt,dist,tall});
   Object.assign(V,{tall,dist,aspect:camera.aspect,tv}); M.position.copy(dir).multiplyScalar(dist).add(tgt); M.up.set(0,1,0);
-  backdrop.position.copy(tgt); backdrop.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(M.position,tgt,M.up)); for(const k in live) live[k].w.layout(); camera.setViewOffset(w,h,0,(bot-top-cielo)/2,w,h);
+  backdrop.position.copy(tgt); backdrop.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(M.position,tgt,M.up)); for(const k in live) live[k].w.layout(); offY=(bot-top-cielo)/2; camera.setViewOffset(w,h,0,offY-rise*h*.4,w,h);
+  const ds=document.documentElement.style; ds.setProperty('--head',top+'px'); ds.setProperty('--foot',document.querySelector('footer').offsetHeight+'px');
 }
 addEventListener('resize',resize); new ResizeObserver(resize).observe(document.querySelector('footer'));
 
@@ -873,7 +911,40 @@ const drop=e=>{ const d=drag; drag=null; if(!d) return;
 };
 stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
 let wheelAcc=0; stage.addEventListener('wheel',e=>{ e.preventDefault(); wheelAcc+=e.deltaY||e.deltaX; if(Math.abs(wheelAcc)>45){ select(S.sel+Math.sign(wheelAcc)); wheelAcc=0; } },{passive:false});
-addEventListener('keydown',e=>{ if($('setup').open||e.target.closest('input,select,a')||e.ctrlKey||e.metaKey||e.altKey) return;
+/* ───────── Letra y cola ───────── */
+let panelOpen=false, lines=[], onLine=-2, freeT=0, lyrFor=null, colaT; const lyrCache=new Map();
+const DEMO_LYR={aurora:['Salí sin mapa, con la radio encendida','El cielo apenas aprendía a ser de día','Una nube me prestó su esquina','y ahí dejé todo lo que dolía','Si alguien pregunta, voy despacio','Voy flotando, todavía'],esencia:['Enterré una carta en el jardín','y la lluvia la leyó primero','Le salieron hojas a tu nombre','le salió raíz a lo sincero','Crece, que nadie te apura','Crece, que yo aquí te espero'],
+  armagedon:['Se apagó la luz del otro lado','y una piedra vino a saludar','No hubo tiempo de hacer las maletas','ni razón para volver atrás','Que caiga lo que va a caerse','Lo que es nuestro no se va a quebrar'],cielo:['Puse mi casa donde no hay esquinas','Cuelgo la ropa en hilos de sol','Los vecinos llegan volando','traen pan dulce y traen calor','Ya no miro desde abajo','Ahora el cielo soy yo']};
+const parseLrc=t=>{ const o=[]; for(const l of t.split(/\r?\n/)){ const m=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)], x=l.replace(/\[[^\]]*\]/g,'').trim(); for(const a of m) o.push({t:(+a[1]*60+ +a[2])*1000,x}); } return o.sort((a,b)=>a.t-b.t); };
+const limpio=s=>s.replace(/\s*[\(\[](feat|ft|con|with)\b.*?[\)\]]/i,'').replace(/\s+-\s+(remaster|live|en vivo|radio edit|single).*$/i,'').trim();
+async function getLyrics(t){
+  if(t.uri.startsWith('demo:')){ const l=DEMO_LYR[t.world]; return l?{sync:l.map((x,i)=>({t:S.dur*(.04+i*.155),x})),demo:true}:{none:true,demo:true}; }
+  if(lyrCache.has(t.uri)) return lyrCache.get(t.uri);
+  const ask=async(p,q)=>{ const c=new AbortController(), k=setTimeout(()=>c.abort(),12000); try{ const x=await fetch(`https://lrclib.net/api/${p}?`+new URLSearchParams(q),{signal:c.signal}); if(x.status===404) return null; if(!x.ok) throw new Error('lrclib '+x.status); return await x.json(); } finally{ clearTimeout(k); } };
+  const artist=t.artist.split(', ')[0], secs=Math.round(t.dur/1000); let j=await ask('get',{track_name:t.name,artist_name:artist,album_name:t.album||'',duration:secs}).catch(()=>null);
+  if(!j||(!j.syncedLyrics&&!j.instrumental)){ const l=await ask('search',{track_name:limpio(t.name),artist_name:artist}), ok=(l||[]).filter(x=>Math.abs(x.duration-secs)<=3); j=ok.find(x=>x.syncedLyrics)||j||ok.find(x=>x.plainLyrics||x.instrumental)||null; }
+  const out=!j?{none:true}:j.instrumental?{inst:true}:j.syncedLyrics?{sync:parseLrc(j.syncedLyrics)}:j.plainLyrics?{plain:j.plainLyrics.split(/\r?\n/)}:{none:true}; lyrCache.set(t.uri,out); return out; }
+const el=(tag,text,cls)=>{ const e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; };
+async function fillLyrics(){ const t=S.cur, box=$('lyr'); if(lyrFor===t) return; lyrFor=t; lines=[]; onLine=-2; freeT=0; box.className=''; box.replaceChildren(el('p',t?'Buscando la letra…':'Pon un disco para ver su letra','nota')); box.scrollTop=0; if(!t) return;
+  let L; try{ L=await getLyrics(t); }catch{ if(lyrFor===t){ const b=el('button','No se pudo cargar la letra. Toca para intentar otra vez','nota'); b.onclick=()=>{ lyrFor=null; fillLyrics(); }; box.replaceChildren(b); } return; }
+  if(lyrFor!==t) return;
+  if(L.none||L.inst) return box.replaceChildren(el('p',L.inst?'Esta canción es instrumental':'No hay letra disponible para esta canción','nota'));
+  if(L.sync){ lines=L.sync.map(l=>{ const b=el('button',l.x||'♪'); b.type='button'; b.onclick=()=>{ freeT=0; setClock(l.t,S.playing); run(()=>engine.seek(l.t)); }; return{t:l.t,b}; }); box.replaceChildren(...lines.map(l=>l.b)); }
+  else { box.className='fija'; box.replaceChildren(...L.plain.map(x=>el('p',x||'\u00a0'))); }
+  if(!L.demo){ const f=el('p','Letra de ','fuente'), a=el('a','LRCLIB'); a.href='https://lrclib.net'; a.target='_blank'; a.rel='noopener'; f.append(a); box.append(f); } }
+function stepLyrics(){ if(!lines.length) return; const p=position()+120; let i=-1; while(i+1<lines.length&&lines[i+1].t<=p) i++; if(i===onLine) return; lines[onLine]?.b.classList.remove('on'); lines[onLine]?.b.removeAttribute('aria-current'); onLine=i; const b=lines[Math.max(0,i)].b; if(i>=0){ b.classList.add('on'); b.setAttribute('aria-current','true'); }
+  if(performance.now()>freeT){ const x=$('lyr'); x.scrollTo({top:b.offsetTop-x.offsetTop-x.clientHeight*.4,behavior:calm?'auto':'smooth'}); } }
+for(const k of['wheel','touchmove']) $('lyr').addEventListener(k,()=>freeT=performance.now()+4000,{passive:true}); // si tú mueves la letra, deja de seguirla un momento
+async function fillQueue(){ const t=S.cur; let l=[], note=''; try{ l=await engine.queue(); }catch{ const i=S.tracks.indexOf(t); l=S.tracks.slice(i+1); note='Esta es la lista de la caja. Para ver la cola real de Spotify, sal y vuelve a conectar tu cuenta.'; }
+  if(t!==S.cur||!panelOpen) return; $('colaNota').hidden=!note&&l.length>0; $('colaNota').textContent=note||'No hay más canciones en la cola.';
+  $('colaLista').replaceChildren(...l.slice(0,20).map((q,i)=>{ const li=el('li'), b=el('button'), d=el('div'); let im; if(q.canvas){ im=document.createElement('canvas'); im.width=im.height=88; im.getContext('2d').drawImage(q.canvas,0,0,88,88); } else { im=new Image(); im.alt=''; im.loading='lazy'; if(q.thumb||q.img) im.src=q.thumb||q.img; } d.append(el('b',q.name),el('span',q.artist)); b.append(im,d); b.onclick=()=>playFrom(l,i); li.append(b); return li; })); }
+function fillPanel(){ fillLyrics(); clearTimeout(colaT); colaT=setTimeout(fillQueue,engine===spotify?700:0); }
+function setPanel(v){ panelOpen=v; document.body.classList.toggle('panel',v); $('open').setAttribute('aria-expanded',v); $('open').querySelector('span').textContent=v?'Cerrar':'Letra'; if(v){ onLine=-2; fillPanel(); } }
+$('open').onclick=()=>setPanel(!panelOpen);
+function playFrom(list,i){ const t=S.tracks.find(x=>x.uri===list[i].uri)||list[i], l=[...list]; l[i]=t; if(S.tracks.includes(t)) select(S.tracks.indexOf(t)); if(engine===spotify){ setCurrent(t); setClock(0,false,t.dur); } run(()=>engine.play(l,i)); }
+
+addEventListener('keydown',e=>{ if(!$('setup').open&&!e.target.closest('input,select')&&S.cur){ if(e.key==='Escape'&&panelOpen) return setPanel(false); if(!e.target.closest('#panel')){ if(e.key==='ArrowUp'&&!panelOpen){ e.preventDefault(); return setPanel(true); } if(e.key==='ArrowDown'&&panelOpen){ e.preventDefault(); return setPanel(false); } } }
+  if($('setup').open||e.target.closest('input,select,a')||e.ctrlKey||e.metaKey||e.altKey) return;
   const btn=e.target.closest('button');
   if(e.key==='ArrowRight') select(S.sel+1); else if(e.key==='ArrowLeft') select(S.sel-1);
   else if(e.key==='Enter'&&!btn) put(); else if(e.key===' '&&!btn){ e.preventDefault(); S.cur?run(()=>engine.toggle()):put(); } });
@@ -925,13 +996,15 @@ renderer.setAnimationLoop(now=>{
   if(spread){ spread.dir.lerp(spread.goal,1-Math.exp(-2.5*dt)).normalize(); if(!calm){ cam.x=damp(cam.x,look.x,3,dt); cam.y=damp(cam.y,look.y,3,dt); }
     camera.position.copy(spread.dir).multiplyScalar(spread.dist).add(spread.tgt); camera.position.x+=cam.x*1.6; camera.position.y-=cam.y*1.0; camera.lookAt(spread.tgt);
     if(shake){ camera.position.x+=Math.sin(now*.05)*shake; camera.position.y+=Math.sin(now*.063)*shake; } }
+  const up=+panelOpen; if(Math.abs(rise-up)>.0005){ rise=calm?up:damp(rise,up,4.5,dt); if(Math.abs(rise-up)<=.0005) rise=up; camera.setViewOffset(innerWidth,innerHeight,0,offY-rise*innerHeight*.4,innerWidth,innerHeight); }
+  if(panelOpen) stepLyrics();
   if(S.cur) paintTime();
   draw(now);
 });
 
 /* ───────── Arranque ───────── */
 const probe=new URLSearchParams(location.search).get('p'); // ?p=0.8 abre los discos de la demo ya avanzados, para ajustar escenas
-function clearDeck(){ for(const f of flying) if(f.o!==onDeck){ scene.remove(f.o); f.o.userData.dispose(); } flying.length=0;
+function clearDeck(){ setPanel(false); lyrFor=null; for(const f of flying) if(f.o!==onDeck){ scene.remove(f.o); f.o.userData.dispose(); } flying.length=0;
   if(onDeck){ scene.remove(onDeck); onDeck.userData.dispose(); onDeck=null; } S.cur=null; setWorld(null); document.documentElement.style.setProperty('--room','#'+roomTarget.getHexString()); setClock(0,false,1); $('controls').hidden=true;
   $('title').textContent='Pon un disco'; $('artist').textContent='Hojea la caja y toca la portada que quieras oír'; document.title='Huacal'; }
 function startDemo(){
