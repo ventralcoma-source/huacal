@@ -459,7 +459,7 @@ const armHit=new THREE.Mesh(new THREE.BoxGeometry(1.5,.6,.7),new THREE.MeshBasic
 function polarRing(r0,r1,seg=160){ const p=[],n=[],u=[],ix=[]; for(let i=0;i<=seg;i++){ const a=i/seg*Math.PI*2; for(let j=0;j<2;j++){ const r=j?r1:r0; p.push(Math.cos(a)*r,0,-Math.sin(a)*r); n.push(0,1,0); u.push(j,i/seg); } if(i<seg){ const k=i*2; ix.push(k,k+1,k+2,k+1,k+3,k+2); } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2)); g.setIndex(ix); return g; }
 const ringGeo=polarRing(.5,R-.012), gaps=[.0,.27,.46,.71,.965];
-const grooveR=canvasTex(1024,4,(g,w)=>{ const r=rng(3); for(let x=0;x<w;x++){ const q=x/w, gap=gaps.some(k=>Math.abs(q-k)<.007)||q<.05||q>.97; const v=gap?70:125+r()*50; g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(x,0,1,4); } },false);
+const grooveR=canvasTex(1024,4,(g,w)=>{ const r=rng(3); for(let x=0;x<w;x++){ const q=x/w, gap=gaps.some(k=>Math.abs(q-k)<.007)||q<.05||q>.97; const v=gap?80:138+r()*18; g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(x,0,1,4); } },false);
 const vinyl=phys({color:'#08080a',roughness:.72,roughnessMap:grooveR,anisotropy:.92,clearcoat:.12,clearcoatRoughness:.3,specularIntensity:.8,envMapIntensity:.4}), vinylEdge=phys({color:'#0a0a0c',roughness:.25,clearcoat:.5});
 const discGeo=lathe([[0,-.016],[R-.02,-.016],[R-.004,-.01],[R,0],[R-.004,.01],[R-.014,.0155],[0,.0155]],128);
 function makeDisc(track){
@@ -775,8 +775,8 @@ const fsq=new FullScreenQuad(), composer=new EffectComposer(renderer), lensPass=
 lU.tDiffuse.value=rtM.texture;
 /* Calidad: en automático empieza según la tarjeta y baja sola si no alcanza */
 const LEVELS={alta:{ratio:small?1.5:1.6,samples:4,lens:small?14:30,bloom:true,cloud:small?.36:.5,steps:small?36:72,grass:1,shadow:2048,skip:1},
-  media:{ratio:1,samples:2,lens:0,bloom:true,cloud:.36,steps:40,grass:.5,shadow:1536,skip:1}, ligera:{ratio:.8,samples:0,lens:0,bloom:false,cloud:.2,steps:22,grass:.22,shadow:1024,skip:2}};
-const ORDER=['alta','media','ligera']; let level=null, Qx=LEVELS.alta, cloudRes=.5, grassMesh=null, cut=1, frameN=0;
+  media:{ratio:1.25,samples:4,lens:0,bloom:true,cloud:.36,steps:40,grass:.5,shadow:1536,skip:1}, ligera:{ratio:SOFT?.8:1,samples:SOFT?0:4,lens:0,bloom:false,cloud:.2,steps:22,grass:.22,shadow:1024,skip:2}};
+const ORDER=['alta','media','ligera']; let level=null, Qx=LEVELS.alta, cloudRes=.5, grassMesh=null, cut=1, frameN=0, trial=null, lock=false;
 function setQuality(name,scale=1){ level=name; Qx=LEVELS[name]; cut=scale; cloudRes=Qx.cloud; renderer.setPixelRatio(Math.min(devicePixelRatio,Qx.ratio)*scale); if(rtS.samples!==Qx.samples){ rtS.dispose(); rtS.samples=Qx.samples; }
   bloom.enabled=Qx.bloom; cU.st.value=Qx.steps; lU.nl.value=Qx.lens; if(sun.shadow.mapSize.x!==Qx.shadow){ sun.shadow.mapSize.set(Qx.shadow,Qx.shadow); sun.shadow.map?.dispose(); sun.shadow.map=null; } if(grassMesh) grassMesh.count=Math.floor(grassMesh.userData.n*Qx.grass); }
 const autoLevel=()=>SOFT?['ligera',.6]:small||IGPU?['media',1]:['alta',1];
@@ -895,9 +895,14 @@ function paintControls(){ $('play').setAttribute('aria-label',S.playing?'Pausar'
 let slow=16, nextCut=performance.now()+3000, last=performance.now(), speed=0, armR=REST, lift=1; const cam=new THREE.Vector2();
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 renderer.setAnimationLoop(now=>{
+  if(now-last<12.5) return; // tope cercano a 60 u 80 cuadros: en monitores de 144 o 200 Hz no satura la tarjeta
   const raw=now-last, dt=Math.min(.05,raw/1000); last=now;
-  // baja un nivel si de verdad no alcanza (solo con la ventana en uso, para no confundir una pestaña en pausa)
-  if($('quality').value==='auto'&&document.hasFocus()&&!document.hidden){ slow=slow*.94+Math.min(raw,400)*.06; if(slow>23&&now>nextCut){ const k=ORDER.indexOf(level); if(k<2) setQuality(ORDER[k+1]); else if(cut>.45) setQuality('ligera',Math.max(.45,cut-.2)); nextCut=now+1800; slow=16; resize(); } } else { slow=16; nextCut=now+1500; }
+  // Con tarjeta gráfica no baja de un pixel por punto de pantalla. Si bajar un nivel no acelera, el problema no era ese: regresa y ya no toca nada
+  if($('quality').value==='auto'&&document.hasFocus()&&!document.hidden){ slow=damp(slow,Math.min(raw,400),1.6,Math.min(raw,400)/1000);
+    if(now>nextCut){ const k=ORDER.indexOf(level); nextCut=now+500;
+      if(trial){ if(slow>trial.before*.85){ setQuality(trial.from); lock=true; resize(); } trial=null; nextCut=now+3000; }
+      else if(slow>34&&!lock){ if(k<2){ trial={from:level,before:slow}; setQuality(ORDER[k+1]); resize(); } else if(SOFT&&cut>.45){ setQuality('ligera',Math.max(.45,cut-.2)); resize(); } nextCut=now+3000; } } }
+  else { if(trial){ if($('quality').value==='auto'){ setQuality(trial.from); resize(); } trial=null; } slow=16; nextCut=now+2000; }
   sleeves.forEach((m,i)=>{ const front=i<S.sel, sel=i===S.sel;
     m.rotation.x=calm?(front?1.02:sel?-.1:-.2):damp(m.rotation.x,front?1.02:sel?-.1:-.2,11,dt);
     m.position.y=damp(m.position.y,sel?.5:.15,12,dt); });
@@ -963,7 +968,7 @@ $('cancel').onclick=()=>$('setup').close();
 $('setupForm').onsubmit=e=>{ e.preventDefault(); store.set('cid',$('cid').value.trim()); run(login); };
 
 if(location.hostname==='localhost') location.hostname='127.0.0.1'; // Spotify ya no acepta localhost
-$('quality').value=store.get('calidad')||'auto'; const applyQ=()=>{ const v=$('quality').value; setQuality(...(v==='auto'?autoLevel():[v,1])); slow=16; nextCut=performance.now()+2500; resize(); };
+$('quality').value=store.get('calidad')||'auto'; const applyQ=()=>{ const v=$('quality').value; trial=null; lock=false; setQuality(...(v==='auto'?autoLevel():[v,1])); slow=16; nextCut=performance.now()+2500; resize(); };
 $('quality').onchange=()=>{ store.set('calidad',$('quality').value); applyQ(); }; $('quality').title=gpuName; applyQ(); paintControls(); useEnv('studio');
 if(SOFT) toast('Tu navegador no está usando la tarjeta gráfica, por eso va lento. En Chrome: Configuración, Sistema, activa "Usar aceleración por hardware" y reinicia el navegador.',30000);
 await Promise.race([document.fonts.load('800 40px Anybody').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
