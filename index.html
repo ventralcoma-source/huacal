@@ -21,8 +21,6 @@ header>*{pointer-events:auto}
 .brand{font-weight:800;font-stretch:140%;font-size:20px;margin-right:auto}
 .field{height:40px;border:2px solid currentColor;border-radius:6px;background:transparent;padding:0 12px}
 select.field option{color:#14201f;background:#fff}
-#search{width:210px}
-#search::placeholder{color:inherit;opacity:.75}
 .solid{height:40px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--room);font-weight:700;transition:background .6s,color .6s}
 
 footer{position:fixed;inset:auto 0 0;padding:var(--pad);padding-bottom:max(var(--pad),env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:32px;pointer-events:none}
@@ -96,7 +94,6 @@ dialog a{color:inherit}
 @media(max-width:760px){
   header{gap:10px}
   header .field{height:40px}
-  #search{order:4;flex:1 1 130px;width:auto;min-width:0}
   #quality{order:6;flex:0 0 auto;padding:0 6px;width:96px}
   #range{order:5;flex:0 0 auto;padding:0 6px}
   footer{flex-direction:column;align-items:stretch;gap:14px}
@@ -109,7 +106,7 @@ dialog a{color:inherit}
   #now .row{margin-top:8px}
   #vol{display:none}
 }
-#abreDiscos{display:flex;align-items:center;gap:8px;font-weight:700}
+#abreLista{display:flex;align-items:center;gap:8px;font-weight:700}
 #nLista{background:var(--ink);color:var(--room);border-radius:10px;padding:0 7px;font-size:13px;line-height:20px;font-variant-numeric:tabular-nums}
 #discos{width:min(860px,calc(100vw - 32px));height:min(760px,calc(100dvh - 32px));padding:0;overflow:hidden}
 #discos[open]{display:flex;flex-direction:column}
@@ -118,8 +115,22 @@ dialog a{color:inherit}
 .tab{height:44px;font-weight:800;font-stretch:118%;font-size:20px;color:#5b6a68;border-bottom:3px solid transparent}
 .tab[aria-pressed=true]{color:#14201f;border-color:#e8553a}
 #dCierra{margin-left:auto}
-#dBarra{padding:14px 24px 0}
-#dAtajos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#dBarra{margin:14px 24px 0;display:flex;align-items:center;gap:10px;height:52px;padding:0 4px 0 14px;border:2px solid #14201f;border-radius:8px;flex:none}
+#dBarra:focus-within{border-color:#c8432b;box-shadow:0 0 0 2px #c8432b}
+#dBarra>svg,#search svg{width:20px;height:20px;fill:currentColor;flex:none}
+#dBusca{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font-size:18px}
+#dBusca::placeholder{color:#5b6a68}
+#search{display:flex;align-items:center;gap:10px;text-align:left;width:230px;overflow:hidden;white-space:nowrap}
+#search kbd{margin-left:auto;font:inherit;font-size:13px;border:1.5px solid currentColor;border-radius:4px;padding:0 6px;line-height:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cara{display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;padding-left:6px}
+.cara:not(:has(img)){padding-left:14px}
+.cara img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+#dCuerpo section+section{margin-top:26px}
+#dCuerpo section h3{font-size:17px;font-weight:800;font-stretch:112%;margin-bottom:10px}
+#dCuerpo{transition:opacity .15s}
+.espera{opacity:.45}
+.dMas{text-decoration:underline;text-underline-offset:3px;font-weight:700;margin-top:8px;padding:0 8px}
 .chip{height:36px;padding:0 14px;border-radius:18px;background:#e4ecea;font-weight:600}
 .chip[aria-pressed=true]{background:#14201f;color:#fff}
 #dCuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 24px 24px}
@@ -155,7 +166,23 @@ dialog a{color:inherit}
 .pista :is(i,small){font-variant-numeric:tabular-nums}
 .pistas .ico{flex:none}
 .pistas .ico:disabled{opacity:.25;cursor:default}
-@media(max-width:760px){#discos{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}.dTop{padding-left:16px}#dBarra{padding-inline:16px}#dCuerpo{padding:16px}.dCab{grid-template-columns:96px minmax(0,1fr);gap:14px}.rejilla{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.pistas .ico{width:40px}.pista small,.mia .baja{display:none}#abreDiscos{order:3}#account{padding:0 12px}}
+@media(max-width:760px){#discos{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}.dTop{padding-left:16px}#dBarra{margin-inline:16px}#search{order:4;flex:1 1 130px;width:auto}#search kbd{display:none}#dCuerpo{padding:16px}.dCab{grid-template-columns:96px minmax(0,1fr);gap:14px}.rejilla{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.pistas .ico{width:40px}.pista small,.mia .baja{display:none}#abreLista{order:3;padding:0 10px}#account{padding:0 12px}}
+.mejor{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center;background:#eef3f1;border-radius:8px;padding:14px}
+.mejor>:is(img,canvas){width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#dbe5e2;display:block}
+.mejor h4{font-size:clamp(20px,2.6vw,26px);font-weight:800;font-stretch:115%;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mejor p{color:#4a5957;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mejor em{font-style:normal;font-size:13px;font-weight:700;color:#b23a22}
+#discos .mejor .row{margin-top:10px;gap:4px;flex-wrap:nowrap}
+#discos .mejor .solid{margin-right:6px}
+.pistas .vers{padding-left:64px;display:block}
+.pistas .vers:hover{background:none}
+.vers .liga{font-size:14px;min-height:32px}
+.vers .pistas{margin-left:-20px;border-left:3px solid #dbe5e2;padding-left:8px}
+#trad{display:none;height:44px;padding:0 14px;border:2px solid currentColor;border-radius:6px;font-weight:700;margin-left:6px}
+.panel #trad{display:block}
+#lyr .tr{display:block;font-size:.56em;font-weight:600;font-stretch:100%;line-height:1.25;margin-top:.25em;opacity:.9}
+#frase small{display:block;font-size:.58em;font-weight:650;font-stretch:100%;margin-top:.2em}
+@media(max-width:760px){.mejor{grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px}#trad{padding:0 10px}}
 </style>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -173,7 +200,7 @@ dialog a{color:inherit}
 
 <header>
   <div class="brand">Huacal</div>
-  <input id="search" class="field" type="search" placeholder="Buscar canción" aria-label="Buscar canción en Spotify" hidden>
+  <button id="search" class="field" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3a7.500 7.500 0 1 0 4.600 13.400l4.800 4.800 1.900-1.900-4.800-4.800A7.500 7.500 0 0 0 10.500 3zm0 2.700a4.800 4.800 0 1 1 0 9.600 4.800 4.800 0 0 1 0-9.600z"/></svg>Buscar música<kbd aria-hidden="true">/</kbd></button>
   <select id="range" class="field" aria-label="Qué hay en la caja" hidden>
     <option value="short_term">Último mes</option>
     <option value="medium_term">Últimos 6 meses</option>
@@ -190,7 +217,7 @@ dialog a{color:inherit}
     <option value="media">Calidad media</option>
     <option value="ligera">Calidad ligera</option>
   </select>
-  <button id="abreDiscos" class="field" type="button">Discos <span id="nLista" hidden></span></button>
+  <button id="abreLista" class="field" type="button">Mi lista <span id="nLista" hidden></span></button>
   <button id="account" class="solid">Conectar Spotify</button>
 </header>
 
@@ -205,6 +232,7 @@ dialog a{color:inherit}
       <span id="time"></span>
       <input id="vol" type="range" min="0" max="1" step=".01" value=".7" aria-label="Volumen">
       <button id="open" class="solid" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500 21 15.500 18.500 18 12 11.500 5.500 18 3 15.500z"/></svg><span>Letra</span></button>
+      <button id="trad" type="button" aria-pressed="false">Traducir</button>
       <a id="link" target="_blank" rel="noopener" hidden>Abrir en Spotify</a>
     </div>
   </section>
@@ -221,10 +249,10 @@ dialog a{color:inherit}
 
 <div id="toast" role="status" hidden></div>
 
-<dialog id="discos" aria-label="Discos y mi lista">
-  <div class="dTop"><button type="button" id="tDiscos" class="tab">Discos</button><button type="button" id="tLista" class="tab">Mi lista</button>
+<dialog id="discos" aria-label="Buscar música y mi lista">
+  <div class="dTop"><button type="button" id="tDiscos" class="tab">Buscar</button><button type="button" id="tLista" class="tab">Mi lista</button>
     <button type="button" id="dCierra" class="ico" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4.500 12 10l5.500-5.500 2 2L14 12l5.500 5.500-2 2L12 14l-5.500 5.500-2-2L10 12 4.500 6.500z"/></svg></button></div>
-  <div id="dBarra"><input id="dBusca" class="field" type="search" placeholder="Buscar disco o artista" aria-label="Buscar disco o artista"><div id="dAtajos"></div></div>
+  <div id="dBarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3a7.500 7.500 0 1 0 4.600 13.400l4.800 4.800 1.900-1.900-4.800-4.800A7.500 7.500 0 0 0 10.500 3zm0 2.700a4.800 4.800 0 1 1 0 9.600 4.800 4.800 0 0 1 0-9.600z"/></svg><input id="dBusca" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Canción, artista o disco" aria-label="Buscar canción, artista o disco"><button type="button" id="dBorra" class="ico" aria-label="Borrar búsqueda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4.500 12 10l5.500-5.500 2 2L14 12l5.500 5.500-2 2L12 14l-5.500 5.500-2-2L10 12 4.500 6.500z"/></svg></button></div>
   <div id="dCuerpo"></div>
   <p id="dAviso" role="status"></p>
 </dialog>
@@ -1453,15 +1481,16 @@ async function fillLyrics(){ const t=S.cur, box=$('lyr'); if(lyrFor===t) return;
   if(L.none||L.inst) return box.replaceChildren(el('p',L.inst?'Esta canción es instrumental':'No hay letra disponible para esta canción','nota'));
   if(L.sync){ lines=L.sync.map(l=>{ const b=el('button',l.x||'♪'); b.type='button'; b.onclick=()=>{ freeT=0; setClock(l.t,S.playing); run(()=>engine.seek(l.t)); }; return{t:l.t,b,x:l.x}; }); box.replaceChildren(...lines.map(l=>l.b)); }
   else { box.className='fija'; box.replaceChildren(...L.plain.map(x=>el('p',x||'\u00a0'))); }
-  if(!L.demo){ const f=el('p','Letra de ','fuente'), a=el('a','LRCLIB'); a.href='https://lrclib.net'; a.target='_blank'; a.rel='noopener'; f.append(a); box.append(f); } }
+  if(!L.demo){ const f=el('p','Letra de ','fuente'), a=el('a','LRCLIB'); a.href='https://lrclib.net'; a.target='_blank'; a.rel='noopener'; f.append(a); box.append(f); }
+  if(tradOn) traduce(false); }
 let frT, frNow='', frKey=''; const pr=new THREE.Vector3();
-function say(x){ if(x===frNow) return; frNow=x; const f=$('frase'); clearTimeout(frT); f.classList.add('no'); if(x) frT=setTimeout(()=>{ f.firstChild.textContent=x; frKey=''; f.classList.remove('no'); },calm?0:130); }
+function say(x,tr=''){ if(x===frNow) return; frNow=x; const f=$('frase'); clearTimeout(frT); f.classList.add('no'); if(x) frT=setTimeout(()=>{ f.firstChild.replaceChildren(x,...(tr?[el('small',tr)]:[])); frKey=''; f.classList.remove('no'); },calm?0:130); }
 function placeFrase(){ if(!frNow||panelOpen||!S.cur) return; // la frase va pegada arriba de la tornamesa y se mueve con la cámara
   const P=(x,y,z)=>{ deck.localToWorld(pr.set(x,y,z)).project(camera); return[(pr.x+1)/2*innerWidth,(1-pr.y)/2*innerHeight]; }, a=P(-2.5,.65,-1.95), b=P(2.5,.65,-1.95), c=P(1.9,1.35,-1.5), f=$('frase'), w=Math.min(innerWidth-24,Math.max(b[0]-a[0],260)*1.06), cx=clamp((a[0]+b[0])/2,w/2+12,innerWidth-w/2-12), y=Math.min(a[1],c[1])-innerHeight*.015;
   const k=[w,cx,y].map(Math.round).join(); if(k===frKey) return; frKey=k; f.style.width=w+'px'; const top=Math.max(y-f.offsetHeight,$('account').closest('header').offsetHeight); f.style.transform=`translate(${(cx-w/2).toFixed(1)}px,${top.toFixed(1)}px)`; }
 $('frase').onclick=()=>setPanel(true);
 function stepLyrics(){ if(!lines.length) return; const p=position()+120; let i=-1; while(i+1<lines.length&&lines[i+1].t<=p) i++; if(i===onLine) return; lines[onLine]?.b.classList.remove('on'); lines[onLine]?.b.removeAttribute('aria-current'); onLine=i; const b=lines[Math.max(0,i)].b; if(i>=0){ b.classList.add('on'); b.setAttribute('aria-current','true'); }
-  say(i>=0?lines[i].x:'');
+  say(i>=0?lines[i].x:'',i>=0?lines[i].tr:'');
   if(panelOpen&&performance.now()>freeT){ const x=$('lyr'); x.scrollTo({top:b.offsetTop-x.offsetTop-x.clientHeight*.4,behavior:calm?'auto':'smooth'}); } }
 for(const k of['wheel','touchmove']) $('lyr').addEventListener(k,()=>freeT=performance.now()+4000,{passive:true}); // si tú mueves la letra, deja de seguirla un momento
 async function fillQueue(){ const t=S.cur; let l=[], note=''; try{ l=await engine.queue(); }catch{ const i=S.tracks.indexOf(t); l=S.tracks.slice(i+1); note='Esta es la lista de la caja. Para ver la cola real de Spotify, sal y vuelve a conectar tu cuenta.'; }
@@ -1510,7 +1539,7 @@ async function siguiente(t){ if(!S.cur){ await ponerLista([t],0); return avisa(`
 async function agrega(ts){ const l=leeLista(), v=new Set(l.map(t=>t.uri)), n=ts.filter(t=>!v.has(t.uri)&&v.add(t.uri)); if(!n.length) return avisa(ts.length===1?'Esa canción ya está en tu lista':'Ese disco ya está en tu lista'); guardaLista([...l,...n]);
   avisa(n.length===1?`${n[0].name} se agregó a tu lista`:`Se agregaron ${canciones(n.length)} a tu lista`); if(vista==='lista') pintaLista();
   if(listaActiva&&S.cur) for(const t of n) await engine.encolar(t); } // si tu lista ya está sonando, lo nuevo también entra
-async function ponerLista(ts,i,mia=false){ if(!ts.length) return; ts=ts.slice(0,100); i=Math.min(i,ts.length-1); listaActiva=mia; if(enSpotify()){ ++loadId; $('range').value=mia?'lista':'disco'; $('search').value=''; fillCrate([...ts]); } $('discos').close(); playFrom(enSpotify()?S.tracks:ts,i); }
+async function ponerLista(ts,i,mia=false){ if(!ts.length) return; ts=ts.slice(0,100); i=Math.min(i,ts.length-1); listaActiva=mia; if(enSpotify()){ ++loadId; $('range').value=mia?'lista':'disco'; fillCrate([...ts]); } $('discos').close(); playFrom(enSpotify()?S.tracks:ts,i); }
 
 /* catálogo */
 const fromAlbum=a=>({id:a.id,name:a.name,artist:a.artists?.map(x=>x.name).join(', ')||'',year:(a.release_date||'').slice(0,4),n:a.total_tracks,raw:a,thumb:a.images?.at(-1)?.url,img:(a.images?.find(i=>i.width&&i.width<=320)||a.images?.[0])?.url});
@@ -1519,28 +1548,89 @@ const demoDiscos=()=>{ const g=(name,artist,f)=>{ const ts=demoAll.filter(f); re
 async function cancionesDe(a){ if(a.ts) return a.ts; let l=[]; try{ for(let o=0;o<200;o+=50){ const r=await api(`albums/${a.id}/tracks?limit=50&offset=${o}`); l.push(...r.items); if(!r.next) break; } }
   catch(e){ l=(await api('search?'+new URLSearchParams({q:`album:"${a.name}" artist:"${a.artist.split(', ')[0]}"`,type:'track',limit:10}))).tracks.items.filter(t=>t?.album?.id===a.id); if(!l.length) throw e; }
   return a.ts=l.filter(Boolean).map(t=>fromApi({...t,album:a.raw})); }
-const ATAJOS=[['Guardados',null],['Humbe','artist:"Humbe"'],['EXO','artist:"EXO"'],['Luis Miguel','artist:"Luis Miguel"'],['Latin Mafia','artist:"Latin Mafia"']]; let atajo=0;
-async function pideDiscos(q,offset){ if(q===null){ const r=await api(`me/albums?limit=20&offset=${offset}`); return{l:r.items.map(x=>fromAlbum(x.album)),mas:!!r.next,paso:20}; }
-  const r=await api('search?'+new URLSearchParams({q,type:'album',limit:10,offset})), art=/^artist:"(.+)"$/.exec(q)?.[1]; let l=r.albums.items.filter(Boolean).map(fromAlbum); if(art) l=l.filter(a=>plain(a.artist).split(', ').some(x=>x===plain(art)||x.startsWith(plain(art)+'-'))); return{l,mas:!!r.albums.next&&offset<90,paso:10}; }
+const ARTISTAS=['Humbe','EXO','Luis Miguel','Latin Mafia']; let artista=null; const cacheB=new Map();
+const recientes=()=>{ try{ const r=JSON.parse(store.get('recientes')||'[]'); return Array.isArray(r)?r.filter(x=>typeof x==='string'):[]; }catch{ return[]; } };
+const recuerda=q=>{ q=q.trim(); if(q.length>1) store.set('recientes',JSON.stringify([q,...recientes().filter(x=>plain(x)!==plain(q))].slice(0,6))); };
+const deArtista=(a,n)=>plain(a.artist).split(', ').some(x=>x===plain(n)||(plain(n)==='exo'&&/^exo-[km]$/.test(x)));
+async function guardados(o){ const r=await api(`me/albums?limit=20&offset=${o}`); return{l:r.items.map(x=>fromAlbum(x.album)),mas:!!r.next,paso:20}; }
+async function discosQ(q,o,n){ const r=await api('search?'+new URLSearchParams({q,type:'album',limit:10,offset:o})); let l=r.albums.items.filter(Boolean).map(fromAlbum); if(n) l=l.filter(a=>deArtista(a,n)); return{l,mas:!!r.albums.next&&o<90,paso:10}; }
+// una sola búsqueda trae canciones, artistas y discos
+async function buscaTodo(q){ if(!enSpotify()){ const p=plain(q).split(/\s+/), va=t=>p.every(x=>plain(t).includes(x)); return{canciones:demoAll.filter(t=>va(t.name+' '+t.artist)).map(t=>(t.otras=[],t)),artistas:[],discos:demoDiscos().filter(d=>va(d.name)),mas:false}; }
+  const c=llana(q); if(cacheB.has(c)) return cacheB.get(c); const base=o=>api('search?'+new URLSearchParams({q,type:'track,album,artist',limit:10,offset:o})), m=/^(.{2,}?)\s+(?:-|–|de|by|x)\s+(.{2,})$/i.exec(q.trim());
+  // tres vistas de lo mismo: lo que escribiste, más resultados, y "canción de artista" si lo escribiste así
+  const [r,r2,r3]=await Promise.all([base(0),base(10).catch(()=>null),m?api('search?'+new URLSearchParams({q:`track:"${m[1]}" artist:"${m[2]}"`,type:'track',limit:10})).catch(()=>null):null]), v=new Set(), ts=[...(r3?.tracks.items||[]),...r.tracks.items,...(r2?.tracks.items||[])].filter(t=>t&&!v.has(t.uri)&&v.add(t.uri)).map(t=>({...fromApi(t),year:(t.album?.release_date||'').slice(0,4)}));
+  const o={canciones:agrupa(ordena(q,ts)),artistas:r.artists.items.filter(Boolean).slice(0,5).map(a=>({name:a.name,thumb:a.images?.at(-1)?.url})),discos:r.albums.items.filter(Boolean).map(fromAlbum),mas:!!r.albums.next};
+  if(cacheB.size>40) cacheB.delete(cacheB.keys().next().value); cacheB.set(c,o); return o; }
+/* Qué tan bien le queda cada canción a lo que escribiste. Karaokes, covers y versiones aceleradas bajan, salvo que las pidas */
+const llana=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').toLowerCase().replace(/[’‘´`']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const VERS=[['Karaoke',/karaoke|sing ?along|originally performed|in the style of/,60],['Cover',/\b(cover|tribute|tributo|homenaje|made famous)\b/,55],['Acelerada',/sped ?up|nightcore|slowed|reverb|\b8d\b/,45],['Instrumental',/instrumental|music box|lullaby|\bpiano (ver|version|cover)/,38],['Remix',/remix|\bmix\b|\bedit\b/,22],['En vivo',/\blive\b|en vivo|en directo|unplugged|concert/,20],['Acústica',/acoustic|acustic/,16],['Demo',/\bdemo\b/,16],['Remasterizada',/remaster/,1]];
+const versionDe=t=>VERS.find(([,x])=>x.test(plain(t.name)))||VERS.slice(0,3).find(([,x])=>x.test(plain(t.artist+' '+t.album)))||(/\blive\b|en vivo/.test(plain(t.album))?VERS[5]:null);
+const sinCJK=x=>{ const l=x.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+/g,' ').replace(/\s+/g,' ').trim(); return /[a-z]{2}/.test(l)?l:x; };
+const tituloCrudo=t=>llana(t.name.replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+[-–]\s+.*$/,''))||llana(t.name);
+const tituloBase=t=>sinCJK(tituloCrudo(t));
+function puntos(q,t,i){ const Q=llana(q), n=llana(t.name), b=tituloBase(t), a=llana(t.artist), al=llana(t.album), pal=Q.split(' '), junto=` ${n} ${a} ${al} `; let p=30-i*1.2;
+  const sinArt=llana(t.artist).split(' ').reduce((x,w)=>` ${x} `.replace(` ${w} `,' ').trim(),Q).replace(/\b(de|by)$/,'').trim(), art=t.artist.split(', ').some(x=>` ${Q} `.includes(` ${llana(x)} `));
+  if(b===Q||n===Q) p+=70; else if(art&&sinArt&&(b===sinArt||n===sinArt)) p+=95; else if(b.startsWith(Q)) p+=38; else if(` ${b} `.includes(` ${Q} `)) p+=26; if(art) p+=22;
+  p+=30*pal.filter(w=>junto.includes(` ${w}`)).length/pal.length; const v=versionDe(t); if(v&&!v[1].test(plain(q))) p-=v[2]; else if(v) p+=18; if(worldOf(t)) p+=5; return p; }
+const ordena=(q,ts)=>ts.map((t,i)=>({t,p:puntos(q,t,i)})).sort((x,y)=>y.p-x.p).map(x=>x.t);
+const agrupa=ts=>{ const m=new Map(); for(const t of ts){ const k=tituloBase(t)+'|'+llana(t.artist.split(', ')[0]); m.has(k)?m.get(k).otras.push(t):m.set(k,Object.assign(t,{otras:[]})); } return[...m.values()]; };
 function tarjeta(a){ const b=el('button',null,'disco'); b.type='button'; const d=el('div'); d.append(el('b',a.name),el('span',[a.artist,a.year].filter(Boolean).join(', '))); if(a.ent??conEntorno(a)) d.append(el('em','Con entorno')); b.append(portada(a,300),d); b.onclick=()=>abreDisco(a); return b; }
-async function pintaDiscos(){ vista='discos'; discoAct=null; pestanas(); const c=$('dCuerpo'), q=$('dBusca').value.trim(), id=++buscaId; $('dBarra').hidden=!enSpotify(); c.scrollTop=0;
-  if(!enSpotify()){ const g=el('div',null,'rejilla'); g.append(...demoDiscos().map(tarjeta)); return c.replaceChildren(el('p','Estos son los discos de la demo. Conecta Spotify para buscar cualquier disco.','dNota'),g); }
-  $('dAtajos').replaceChildren(...ATAJOS.map(([n],i)=>{ const b=texto(n,'chip',()=>{ atajo=i; $('dBusca').value=''; return pintaDiscos(); }); b.setAttribute('aria-pressed',!q&&i===atajo); return b; }));
-  c.replaceChildren(el('p','Buscando discos…','dNota')); const g=el('div',null,'rejilla'), Q=q||ATAJOS[atajo][1], vistos=new Set(); let off=0;
-  const carga=async()=>{ const r=await pideDiscos(Q,off); if(id!==buscaId) return; off+=r.paso; g.append(...r.l.filter(a=>!vistos.has(a.id)&&vistos.add(a.id)).map(tarjeta)); c.querySelector('.dMas')?.remove(); if(!g.isConnected) c.replaceChildren(g); if(!g.children.length&&!r.mas) return c.replaceChildren(el('p',Q===null?'No tienes discos guardados en Spotify. Busca uno arriba.':'No encontré discos con ese nombre.','dNota')); if(r.mas) c.append(texto('Ver más discos','plain dMas',carga)); };
-  try{ await carga(); }catch(e){ if(id===buscaId) c.replaceChildren(el('p',e.message,'dNota'),texto('Intentar otra vez','solid',pintaDiscos)); } }
-const fila=(t,i,ts,extra,mia)=>{ const li=el('li'), b=el('button',null,'pista'), d=el('div'); b.type='button'; d.append(el('b',t.name),el('span',t.artist)); b.append(mia?portada(t,88):el('i',String(i+1)),d,el('small',mmss(t.dur||0))); b.title='Poner esta canción'; b.onclick=()=>run(()=>ponerLista(ts,i,mia)); if(t.uri===S.cur?.uri) li.className='suena'; li.append(b,...extra); return li; };
-async function abreDisco(a){ discoAct=a; const c=$('dCuerpo'), id=++buscaId; $('dBarra').hidden=true; c.scrollTop=0; const cab=el('div',null,'dCab'), d=el('div'), fila_=el('div',null,'row'); d.append(el('h3',a.name),el('p',[a.artist,a.year,a.n&&canciones(a.n)].filter(Boolean).join(', ')),fila_); cab.append(portada(a,300),d); const vol=texto('Volver a los discos','plain dVolver',pintaDiscos); c.replaceChildren(vol,cab,el('p','Cargando canciones…','dNota')); vol.focus();
+const seccion=(t,...h)=>{ const s=el('section'); if(t) s.append(el('h3',t)); s.append(...h); return s; }, chips=(...h)=>{ const d=el('div',null,'chips'); d.append(...h); return d; };
+const acc=t=>[boton('sig',`Poner ${t.name} como siguiente`,()=>siguiente(t)),boton('mas',`Agregar ${t.name} a mi lista`,()=>agrega([t]))];
+function filaBusca(ts,a,b){ const u=el('ul',null,'pistas mia'); ts.slice(a,b).forEach((t,i)=>{ const li=fila(t,a+i,ts,acc(t),false,true); u.append(li); if(t.otras.length) u.append(versiones(t)); }); return u; }
+function versiones(t){ const li=el('li',null,'vers'), n=t.otras.length, b=texto(n===1?'Ver otra versión':`Ver ${n} versiones más`,'liga',()=>{ const u=el('ul',null,'pistas mia'); u.append(...t.otras.map(x=>fila(x,0,[x],acc(x),false,true))); li.replaceChildren(u); u.querySelector('.pista').focus(); }); li.append(b); return li; }
+function mejor(t,ts){ const d=el('div',null,'mejor'), x=el('div'), b=el('div',null,'row'), v=versionDe(t); x.append(el('h4',t.name),el('p',[t.artist,t.album,t.year].filter(Boolean).join(', '))); const m=[v?.[0],worldOf(t)&&'Con entorno'].filter(Boolean); if(m.length) x.append(el('em',m.join(', '))); const p=texto('Poner canción','solid',()=>{ recuerda($('dBusca').value); return ponerLista(ts,0); }); p.dataset.mejor=''; b.append(p,...acc(t)); x.append(b); d.append(portada(t,300),x); const s=seccion('Mejor resultado',d); if(t.otras.length){ const u=el('ul',null,'pistas mia'); u.append(versiones(t)); s.append(u); } return s; }
+// rejilla que se sigue llenando con "Ver más"
+async function rejilla(pide,titulo,vacio,ini=null){ const id=buscaId, g=el('div',null,'rejilla'), s=seccion(titulo,g), v=new Set(); let off=0; const pon=r=>{ off+=r.paso; g.append(...r.l.filter(a=>!v.has(a.id)&&v.add(a.id)).map(tarjeta)); s.querySelector('.dMas')?.remove(); if(r.mas) s.append(texto('Ver más discos','plain dMas',async()=>{ const x=await pide(off); if(id===buscaId) pon(x); })); };
+  let r=ini||await pide(0); pon(r); while(!g.children.length&&r.mas&&id===buscaId){ r=await pide(off); pon(r); } if(!g.children.length&&vacio) s.append(el('p',vacio,'dNota')); return s; }
+const escribe=q=>{ artista=null; $('dBusca').value=q; $('dBusca').focus(); return pintaDiscos(); }, verArtista=n=>{ artista=n; $('dBusca').value=''; recuerda(n); return pintaDiscos(); };
+const chipA=(n,th)=>{ const b=texto(n,'chip'+(th!==undefined?' cara':''),()=>verArtista(n)); if(th) b.prepend(portada({thumb:th},64)); return b; };
+async function pintaDiscos(){ vista='discos'; discoAct=null; pestanas(); const c=$('dCuerpo'), q=$('dBusca').value.trim(), id=++buscaId; $('dBarra').hidden=false; $('dBorra').hidden=!$('dBusca').value; c.scrollTop=0; if(q) artista=null; c.classList.add('espera');
+  const listo=(...h)=>{ if(id!==buscaId) return; c.classList.remove('espera'); c.replaceChildren(...h); };
+  try{
+    if(artista){ const n=artista, s=await rejilla(o=>discosQ(`artist:"${n}"`,o,n),'Discos de '+n,'No encontré discos de este artista.'); return listo(texto('Volver a buscar','plain dVolver',()=>escribe('')),s); }
+    if(!q){ const r=recientes(), h=[]; if(r.length) h.push(seccion('Búsquedas recientes',chips(...r.map(x=>texto(x,'chip',()=>escribe(x))),texto('Borrar','plain liga',()=>{ store.set('recientes','[]'); return pintaDiscos(); }))));
+      if(!enSpotify()){ const g=el('div',null,'rejilla'); g.append(...demoDiscos().map(tarjeta)); return listo(...h,seccion('Discos de la demo',g),el('p','Conecta Spotify para buscar cualquier canción, artista o disco.','dNota')); }
+      h.push(seccion('Artistas con entorno',chips(...ARTISTAS.map(n=>chipA(n))))); return listo(...h,await rejilla(guardados,'Tus discos guardados','Todavía no guardas discos en Spotify. Busca uno arriba.')); }
+    const r=await buscaTodo(q); if(id!==buscaId) return; const h=[], Q=llana(q), esArt=r.artistas.some(a=>llana(a.name)===Q), esDisco=!r.canciones.some(t=>tituloBase(t)===Q)&&r.discos.some(a=>llana(a.name)===Q||llana(a.name).startsWith(Q+' the ')); const C=[], ts=r.canciones;
+    const A=r.artistas.length?seccion('Artistas',chips(...r.artistas.map(a=>chipA(a.name,a.thumb||'')))):null, D=r.discos.length?await rejilla(o=>discosQ(q,o),'Discos','',{l:r.discos,mas:r.mas,paso:10}):null; if(id!==buscaId) return;
+    if(ts.length){ C.push(mejor(ts[0],ts)); if(ts.length>1){ const s=seccion('Más canciones',filaBusca(ts,1,6)); if(ts.length>6) s.append(texto(`Ver ${ts.length-6} más`,'plain dMas',()=>{ s.querySelector('ul').replaceWith(filaBusca(ts,1,99)); s.querySelector(':scope>.dMas').remove(); })); C.push(s); } }
+    h.push(...(esArt?[A,...C,D]:esDisco?[D,...C,A]:[...C,A,D]).filter(Boolean));
+    listo(...(h.length?h:[el('p',`No encontré nada con "${q}". Revisa cómo está escrito o prueba con el artista.`,'dNota')]));
+  }catch(e){ listo(el('p',e.message,'dNota'),texto('Intentar otra vez','solid',pintaDiscos)); } }
+const fila=(t,i,ts,extra,mia,foto)=>{ const li=el('li'), b=el('button',null,'pista'), d=el('div'); b.type='button'; d.append(el('b',t.name),el('span',foto?[versionDe(t)?.[0],t.artist,t.album,t.year].filter(Boolean).join(', '):t.artist)); b.append(mia||foto?portada(t,88):el('i',String(i+1)),d,el('small',mmss(t.dur||0))); b.title='Poner esta canción'; b.onclick=()=>{ if(foto) recuerda($('dBusca').value); run(()=>ponerLista(ts,i,mia)); }; if(t.uri===S.cur?.uri) li.className='suena'; li.append(b,...extra); return li; };
+async function abreDisco(a){ discoAct=a; const c=$('dCuerpo'), id=++buscaId; recuerda($('dBusca').value); c.classList.remove('espera'); $('dBarra').hidden=true; c.scrollTop=0; const cab=el('div',null,'dCab'), d=el('div'), fila_=el('div',null,'row'); d.append(el('h3',a.name),el('p',[a.artist,a.year,a.n&&canciones(a.n)].filter(Boolean).join(', ')),fila_); cab.append(portada(a,300),d); const vol=texto('Volver','plain dVolver',pintaDiscos); c.replaceChildren(vol,cab,el('p','Cargando canciones…','dNota')); vol.focus();
   let ts; try{ ts=await cancionesDe(a); }catch(e){ if(id===buscaId) c.lastChild.replaceWith(el('p',e.message,'dNota'),texto('Intentar otra vez','solid',()=>abreDisco(a))); return; } if(id!==buscaId) return;
   fila_.append(texto('Poner disco','solid',()=>ponerLista(ts,0)),texto('Agregar todo a mi lista','plain borde',()=>agrega(ts))); const u=el('ul',null,'pistas'); u.append(...ts.map((t,i)=>fila(t,i,ts,[boton('sig',`Poner ${t.name} como siguiente`,()=>siguiente(t)),boton('mas',`Agregar ${t.name} a mi lista`,()=>agrega([t]))]))); c.lastChild.replaceWith(u); }
-function pintaLista(){ vista='lista'; discoAct=null; ++buscaId; pestanas(); $('dBarra').hidden=true; const c=$('dCuerpo'), l=leeLista(), y=c.scrollTop; if(!l.length) return c.replaceChildren(el('p','Tu lista está vacía. Abre un disco y usa el botón + para agregar canciones.','dNota'),texto('Ver discos','solid',pintaDiscos));
+function pintaLista(){ vista='lista'; discoAct=null; ++buscaId; pestanas(); $('dBarra').hidden=true; const c=$('dCuerpo'), l=leeLista(), y=c.scrollTop; c.classList.remove('espera'); if(!l.length) return c.replaceChildren(el('p','Tu lista está vacía. Busca una canción o un disco y usa el botón + para agregarlos.','dNota'),texto('Buscar música','solid',()=>escribe('')));
   const h=el('div',null,'row dAcc'), min=Math.round(l.reduce((a,t)=>a+(t.dur||0),0)/60000); h.append(texto('Poner mi lista','solid',()=>ponerLista(l,0,true)),texto('Mezclar','plain borde',()=>{ const m=[...l]; for(let i=m.length;i>1;){ const j=Math.floor(Math.random()*i--); [m[i],m[j]]=[m[j],m[i]]; } return ponerLista(m,0,true); }),el('span',`${canciones(l.length)}, ${min} min`),texto('Vaciar','plain dVacia',()=>{ const antes=l; guardaLista([]); pintaLista(); $('dAviso').replaceChildren('Lista vacía. ',texto('Deshacer','liga',()=>{ guardaLista(antes); pintaLista(); avisa('Tu lista regresó'); })); clearTimeout(avisoT); avisoT=setTimeout(()=>$('dAviso').textContent='',9000); }));
   const mueve=(i,j)=>{ const m=[...l]; [m[i],m[j]]=[m[j],m[i]]; guardaLista(m); pintaLista(); $('dCuerpo').querySelectorAll('.pistas li')[j]?.querySelector(j<i?'.sube':'.baja')?.focus(); }, u=el('ul',null,'pistas mia'); u.append(...l.map((t,i)=>{ const s=boton('sube',`Subir ${t.name}`,()=>mueve(i,i-1),i===0), b=boton('baja',`Bajar ${t.name}`,()=>mueve(i,i+1),i===l.length-1); s.classList.add('sube'); b.classList.add('baja'); return fila(t,i,l,[s,b,boton('sig',`Poner ${t.name} como siguiente`,()=>siguiente(t)),boton('quita',`Quitar ${t.name} de mi lista`,()=>{ guardaLista(l.filter((_,j)=>j!==i)); pintaLista(); avisa(`${t.name} salió de tu lista`); })],true); })); c.replaceChildren(h,u); c.scrollTop=y; }
 function pestanas(){ $('tDiscos').setAttribute('aria-pressed',vista==='discos'); $('tLista').setAttribute('aria-pressed',vista==='lista'); cuentaLista(); }
-$('abreDiscos').onclick=()=>{ $('dAviso').textContent=''; $('discos').showModal(); vista==='lista'?pintaLista():run(pintaDiscos); };
-$('tDiscos').onclick=()=>run(pintaDiscos); $('tLista').onclick=pintaLista; $('dCierra').onclick=()=>$('discos').close(); $('discos').onclick=e=>{ if(e.target===$('discos')) $('discos').close(); };
-$('dBusca').oninput=()=>{ clearTimeout(buscaT); buscaT=setTimeout(()=>run(pintaDiscos),400); };
+const abreBusca=()=>{ if($('setup').open) return; $('dAviso').textContent=''; if(!$('discos').open) $('discos').showModal(); if(!discoAct||vista!=='discos') pintaDiscos(); if(!$('dBarra').hidden){ $('dBusca').focus(); $('dBusca').select(); } };
+$('search').onclick=()=>{ discoAct=null; abreBusca(); }; $('abreLista').onclick=()=>{ $('dAviso').textContent=''; $('discos').showModal(); pintaLista(); $('tLista').focus(); };
+$('tDiscos').onclick=()=>{ discoAct=null; pintaDiscos(); $('dBusca').focus(); }; $('tLista').onclick=pintaLista; $('dCierra').onclick=()=>$('discos').close(); $('discos').onclick=e=>{ if(e.target===$('discos')) $('discos').close(); };
+$('dBusca').oninput=()=>{ $('dBorra').hidden=!$('dBusca').value; clearTimeout(buscaT); buscaT=setTimeout(pintaDiscos,enSpotify()?320:60); }; $('dBorra').onclick=()=>escribe('');
+// teclado: / o Ctrl+K abre, flechas recorren los resultados y Enter pone la primera canción
+addEventListener('keydown',e=>{ if(((e.key==='k'&&(e.ctrlKey||e.metaKey))||(e.key==='/'&&!e.target.closest('input,select,textarea')))&&!$('setup').open){ e.preventDefault(); discoAct=null; abreBusca(); } });
+$('discos').addEventListener('keydown',e=>{ const f=[...$('dCuerpo').querySelectorAll('.chip,.pista,.disco,[data-mejor]')], i=f.indexOf(document.activeElement), en=document.activeElement===$('dBusca');
+  if(en&&e.key==='Enter'){ e.preventDefault(); clearTimeout(buscaT); const p=()=>($('dCuerpo').querySelector('[data-mejor]')||$('dCuerpo').querySelector('.pista')||$('dCuerpo').querySelector('.disco'))?.click(); if($('dBusca').value.trim()) pintaDiscos().then(p); return; }
+  if(!['ArrowDown','ArrowUp'].includes(e.key)||(!en&&i<0)) return; e.preventDefault(); if(en){ if(e.key==='ArrowDown') f[0]?.focus(); return; }
+  const a=f[i].getBoundingClientRect(), d=e.key==='ArrowDown'?1:-1, o=f.map(x=>({x,r:x.getBoundingClientRect()})).filter(({r})=>d*(r.top-a.top)>4).sort((p,q)=>d*(p.r.top-q.r.top)||Math.abs(p.r.left-a.left)-Math.abs(q.r.left-a.left)); o.length?o[0].x.focus():d<0&&$('dBusca').focus(); });
 $('bMas').onclick=()=>{ const t=S.tracks[S.sel]; if(!t) return; run(async()=>{ await agrega([t]); toast($('dAviso').textContent,2500); }); };
+
+/* ───────── Traducción de la letra ─────────
+   Spotify no da letra ni traducción por su API. La letra viene de LRCLIB y la traduce el navegador, en tu equipo, sin mandarla a ningún lado. */
+let tradOn=store.get('trad')==='1', tradId=0; const tradCache=new Map(), traductores=new Map();
+const idiomaDe=async x=>{ if(/[\uac00-\ud7af]/.test(x)) return'ko'; if(/[\u3040-\u30ff]/.test(x)) return'ja'; if(/[\u4e00-\u9fff]/.test(x)) return'zh'; if('LanguageDetector' in self) try{ const d=await LanguageDetector.create(), r=await d.detect(x); if(r[0]?.detectedLanguage&&r[0].detectedLanguage!=='und') return r[0].detectedLanguage.split('-')[0]; }catch{} return /\b(que|los|las|una|para|con|por|está|estoy)\b/i.test(x)&&!/\b(the|and|you|is)\b/i.test(x)?'es':'en'; };
+const botonTrad=()=>{ $('trad').setAttribute('aria-pressed',tradOn); $('trad').textContent=tradOn?'Quitar traducción':'Traducir'; };
+function quitaTrad(){ document.querySelectorAll('#lyr .tr').forEach(x=>x.remove()); lines.forEach(l=>l.tr=''); onLine=-2; frNow=''; }
+async function traduce(tocado){ const t=S.cur, id=++tradId; if(!t||!tradOn) return; const filas=lines.length?lines.map(l=>({b:l.b,x:l.x,l})):[...document.querySelectorAll('#lyr.fija p:not(.fuente):not(.nota)')].map(b=>({b,x:b.textContent.trim()})), con=filas.filter(f=>f.x&&f.x!=='♪'); if(!con.length) return tocado&&toast('Esta canción no tiene letra para traducir.');
+  const falla=m=>{ if(tocado){ tradOn=false; store.set('trad','0'); botonTrad(); toast(m,9000); } }; if(!('Translator' in self)) return falla('Este navegador no puede traducir. Abre Huacal en Chrome o Edge actualizado, en computadora.');
+  try{ let r=tradCache.get(t.uri); if(!r){ const de=await idiomaDe(con.map(f=>f.x).join('\n')); if(de==='es') return tocado&&(toast('Esta letra ya está en español.'),0); const par={sourceLanguage:de,targetLanguage:'es'}, hay=await Translator.availability(par); if(hay==='unavailable') return falla('Tu navegador no tiene traducción de este idioma al español.'); if(hay!=='available'){ if(!tocado) return; toast('Descargando el idioma. Solo pasa la primera vez.',30000); }
+      if(!traductores.has(de)) traductores.set(de,Translator.create(par)); let T; try{ T=await traductores.get(de); }catch(e){ traductores.delete(de); throw e; } if(hay!=='available') $('toast').hidden=true; r=new Map(); for(const f of con){ if(id!==tradId||t!==S.cur) return; if(!r.has(f.x)) r.set(f.x,await T.translate(f.x)); } tradCache.set(t.uri,r); }
+    if(id!==tradId||t!==S.cur||!tradOn) return; for(const f of con){ f.b.querySelector('.tr')?.remove(); const x=r.get(f.x); if(!x||llana(x)===llana(f.x)) continue; f.b.append(el('small',x,'tr')); if(f.l) f.l.tr=x; } onLine=-2; frNow='';
+  }catch(e){ falla('No se pudo traducir esta letra. Intenta otra vez.'); } }
+$('trad').onclick=()=>{ tradOn=!tradOn; store.set('trad',tradOn?'1':'0'); botonTrad(); tradOn?traduce(true):(++tradId,quitaTrad()); }; botonTrad();
 
 /* ───────── Ciclo de render ───────── */
 let slow=16, nextCut=performance.now()+3000, last=performance.now(), speed=0, armR=REST, lift=1; const cam=new THREE.Vector2();
@@ -1588,13 +1678,13 @@ function clearDeck(){ setPanel(false); lyrFor=null; lines=[]; say(''); for(const
   if(onDeck){ scene.remove(onDeck); onDeck.userData.dispose(); onDeck=null; } S.cur=null; setWorld(null); document.documentElement.style.setProperty('--room','#'+roomTarget.getHexString()); setClock(0,false,1); $('controls').hidden=true;
   $('title').textContent='Pon un disco'; $('artist').textContent='Hojea la caja y toca la portada que quieras oír'; document.title='Huacal'; }
 function startDemo(){
-  engine?.kill(); clearDeck(); engine=makeDemo(); $('search').hidden=$('range').hidden=true; $('account').textContent='Conectar Spotify';
+  engine?.kill(); clearDeck(); engine=makeDemo(); $('range').hidden=true; $('account').textContent='Conectar Spotify';
   const all=DEMO.map(([name,artist,world],i)=>({uri:'demo:'+i,name,artist,world,dur:world?70000:60000+i*7000,canvas:demoCover(i)})); demoAll=all; listaActiva=false; cuentaLista(); fillCrate([...all.slice(-3),...all.slice(10,-3),...all.slice(0,10)]);
 }
 let loadId=0;
 async function loadTop(){
   const id=++loadId; if($('range').value==='disco') $('range').value='long_term'; listaActiva=false; cuentaLista();
-  if($('range').value==='lista'){ const l=leeLista(); return l.length?fillCrate(l.slice(0,100)):toast('Tu lista está vacía. Agrega canciones desde Discos.'); }
+  if($('range').value==='lista'){ const l=leeLista(); return l.length?fillCrate(l.slice(0,100)):toast('Tu lista está vacía. Agrega canciones desde el buscador.'); }
   if($('range').value==='humbe'){ // seis canciones de cada disco con entorno
     const sets=await Promise.all(['Aurora','Esencia','Armagedón','Dueño del Cielo'].map((a,i)=>api('search?'+new URLSearchParams({q:`album:"${a}" artist:"Humbe"`,type:'track',limit:10}))
       .then(r=>r.tracks.items.filter(Boolean).map(fromApi).filter(t=>worldOf(t)===WORLD_OF[i].w).slice(0,6))));
@@ -1608,14 +1698,10 @@ async function loadTop(){
   if(!items.length){ items=(await api('me/tracks?limit='+CRATE_SIZE)).items.map(x=>x.track||x.item); note='Todavía no hay más escuchadas en este periodo. Puse tus guardadas.'; }
   if(id!==loadId) return; if(note) toast(note); fillCrate(items.filter(Boolean).map(fromApi));
 }
-let searchT;
-$('search').oninput=e=>{ clearTimeout(searchT); const q=e.target.value.trim(); searchT=setTimeout(()=>run(async()=>{
-  if(!q) return loadTop(); const id=++loadId, r=await api('search?'+new URLSearchParams({q,type:'track',limit:10})); // 10 es el máximo en Development Mode
-  if(id!==loadId) return; const l=r.tracks.items.filter(Boolean).map(fromApi); l.length?fillCrate(l):toast('No encontré canciones con ese nombre.'); }),400); };
 $('range').value=store.get('range')||'long_term';
-$('range').onchange=e=>{ store.set('range',e.target.value); $('search').value=''; run(loadTop); };
+$('range').onchange=e=>{ store.set('range',e.target.value); run(loadTop); };
 async function startSpotify(){
-  $('account').textContent='Salir'; engine?.kill(); clearDeck(); spotify=engine=makeSpotify(); $('search').hidden=$('range').hidden=false; resize(); await loadTop(); }
+  $('account').textContent='Salir'; engine?.kill(); clearDeck(); spotify=engine=makeSpotify(); $('range').hidden=false; resize(); await loadTop(); }
 
 $('account').onclick=()=>{ if(store.get('refresh')) return logout();
   $('uri').textContent=/^http/.test(location.protocol)?redirectUri:'http://127.0.0.1:5173/'; $('cid').value=clientId();
