@@ -1,0 +1,5 @@
+# la música y los ajustes se quedan en tu computadora
+musica/*
+!musica/.gitkeep
+ajustes.json
+__pycache__/
