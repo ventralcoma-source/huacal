@@ -58,7 +58,7 @@ header::before{inset:0 0 -30px;background:linear-gradient(to bottom,var(--room),
 #panel{position:fixed;inset:var(--head,80px) 0 var(--foot,150px);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(20px,4vw,64px);padding:0 var(--pad);visibility:hidden;opacity:0;transform:translateY(40px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s;pointer-events:none}
 .panel #panel{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
 #frase{position:fixed;left:0;top:0;text-align:center;font-weight:800;font-stretch:118%;font-size:clamp(19px,2.15vw,46px);line-height:1.14;letter-spacing:-.01em;text-wrap:balance;color:var(--ink);text-shadow:0 0 3px var(--room),0 0 10px var(--room),0 0 22px var(--room),0 0 34px var(--room);transition:opacity .3s;padding:6px 10px}
-#frase span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:.2em .3em}
+#frase span{display:block;padding:.2em .3em}
 #frase.no,.panel #frase{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #veil{position:fixed;inset:0;background:var(--room);opacity:0;transition:opacity .5s,background .6s;pointer-events:none}
 .panel #veil{opacity:.4}
@@ -1826,11 +1826,13 @@ async function fillLyrics(){ const t=S.cur, box=$('lyr'); if(lyrFor===t) return;
   else { box.className='fija'; box.replaceChildren(...L.plain.map(x=>el('p',x||'\u00a0'))); }
   if(!L.demo){ const f=el('p','Letra de ','fuente'), a=el('a','LRCLIB'); a.href='https://lrclib.net'; a.target='_blank'; a.rel='noopener'; f.append(a); box.append(f); }
   if(tradOn) traduce(false); }
-let frT, frNow='', frKey=''; const pr=new THREE.Vector3();
-function say(x,tr=''){ if(x===frNow) return; frNow=x; const f=$('frase'); clearTimeout(frT); f.classList.add('no'); if(x) frT=setTimeout(()=>{ f.firstChild.textContent=x; f.querySelector('small')?.remove(); f.classList.toggle('dos',!!tr); if(tr) f.append(el('small',tr)); frKey=''; f.classList.remove('no'); },calm?0:130); }
+let frT, frNow='', frKey='', frFit=null; const pr=new THREE.Vector3();
+function say(x,tr=''){ if(x===frNow) return; frNow=x; const f=$('frase'); clearTimeout(frT); f.classList.add('no'); if(x) frT=setTimeout(()=>{ f.firstChild.textContent=x; f.querySelector('small')?.remove(); f.classList.toggle('dos',!!tr); if(tr) f.append(el('small',tr)); frKey=''; frFit=null; f.classList.remove('no'); },calm?0:130); }
 function placeFrase(){ if(!frNow||panelOpen||!S.cur) return; // la frase va pegada arriba de la tornamesa y se mueve con la cámara
   const P=(x,y,z)=>{ deck.localToWorld(pr.set(x,y,z)).project(camera); return[(pr.x+1)/2*innerWidth,(1-pr.y)/2*innerHeight]; }, a=P(-2.5,.65,-1.95), b=P(2.5,.65,-1.95), c=P(1.9,1.35,-1.5), f=$('frase'), w=Math.min(innerWidth-24,Math.max(b[0]-a[0],260)*1.06), cx=clamp((a[0]+b[0])/2,w/2+12,innerWidth-w/2-12), y=Math.min(a[1],c[1])-innerHeight*.015;
-  const k=[w,cx,y].map(Math.round).join(); if(k===frKey) return; frKey=k; f.style.width=w+'px'; const top=Math.max(y-f.offsetHeight,$('account').closest('header').offsetHeight); f.style.transform=`translate(${(cx-w/2).toFixed(1)}px,${top.toFixed(1)}px)`; }
+  const k=[w,cx,y].map(Math.round).join(); if(k===frKey) return; frKey=k; f.style.width=w+'px'; const head=$('account').closest('header').offsetHeight, alto=Math.max(70,Math.min(y-head,innerHeight*(innerWidth<760?.27:.32)));
+  if(!frFit||Math.abs(frFit[0]-w)>8||Math.abs(frFit[1]-alto)>14){ frFit=[w,alto]; f.style.fontSize=''; let z=parseFloat(getComputedStyle(f).fontSize); const min=innerWidth<760?14:15; while(z>min&&(f.offsetHeight>alto||f.scrollWidth>f.clientWidth+1)){ z=Math.max(min,z*.94); f.style.fontSize=z.toFixed(2)+'px'; } }
+  const top=Math.max(y-f.offsetHeight,head); f.style.transform=`translate(${(cx-w/2).toFixed(1)}px,${top.toFixed(1)}px)`; }
 $('frase').onclick=()=>setPanel(true);
 function stepLyrics(){ if(!lines.length) return; const p=position()+120; let i=-1; while(i+1<lines.length&&lines[i+1].t<=p) i++; if(i===onLine) return; lines[onLine]?.b.classList.remove('on'); lines[onLine]?.b.removeAttribute('aria-current'); onLine=i; const b=lines[Math.max(0,i)].b; if(i>=0){ b.classList.add('on'); b.setAttribute('aria-current','true'); }
   say(i>=0?lines[i].x:'',i>=0?lines[i].tr:'');
