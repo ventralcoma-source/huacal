@@ -34,7 +34,7 @@ Abrir http://127.0.0.1:5173/
 
 Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a un lado de los muebles. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. El botón **Letras** cambia a otros estilos o las apaga. En vertical no aparecen.
 
-La frase y la letra del panel usan la misma tipografía y color. Si la letra va desfasada, se ajusta medio segundo con `[` y `]`, y se recuerda por canción.
+La frase y la letra del panel usan la misma tipografía y color. En YouTube los videoclips traen intros y pausas que el disco no tiene. Huacal las toma de [SponsorBlock](https://sponsor.ajay.app) (datos de su comunidad, licencia CC BY-NC-SA 4.0) y recorre la letra sola. Si un video no está marcado, abre **Letra**, toca **Sincronizar** y luego la línea que estén cantando. Con `[` y `]` se afina medio segundo. Todo se recuerda por canción.
 
 Las letras cambian con el ritmo:
 
