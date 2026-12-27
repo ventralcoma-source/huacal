@@ -20,7 +20,7 @@ El ID de cliente ya viene en `YT_CLIENT_ID`, dentro de `index.html`. Para usar u
 3. Crea un cliente de tipo Aplicación web. En Orígenes autorizados de JavaScript agrega `https://ventralcoma-source.github.io` y, para local, `http://127.0.0.1:5173`.
 4. Cambia `YT_CLIENT_ID` por el tuyo. El secreto no se usa.
 
-El video queda a la vista porque así lo piden las reglas de YouTube. El buscador tiene 100 búsquedas al día por proyecto, por eso busca con Enter y guarda los resultados un día.
+El video queda a la vista porque así lo piden las reglas de YouTube: va en la pantalla de la rocola, o en una esquina si no cabe. El botón **Cambiar a tornamesa** alterna entre los dos muebles. El buscador tiene 100 búsquedas al día por proyecto, por eso busca con Enter y guarda los resultados un día.
 
 ## Correrlo en local
 
