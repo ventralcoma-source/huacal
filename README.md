@@ -1,10 +1,26 @@
 # Huacal
 
-Reproductor de Spotify en 3D hecho con three.js. La aguja es la barra de progreso y el entorno cambia según el álbum.
+Reproductor de Spotify y YouTube en 3D hecho con three.js. La aguja es la barra de progreso y el entorno cambia según el álbum.
 
 Demo: https://ventralcoma-source.github.io/huacal/
 
-Para conectar una cuenta se necesita Spotify Premium.
+Para conectar Spotify se necesita cuenta Premium.
+
+## YouTube
+
+En **Conectar música** hay dos formas de usarlo:
+
+- **YouTube:** tus Me gusta, tus listas y el buscador. Necesita un ID de cliente OAuth de Google.
+- **YouTube sin cuenta:** pega el enlace de una canción en el buscador.
+
+Para sacar el ID de cliente:
+
+1. En Google Cloud crea un proyecto y habilita YouTube Data API v3.
+2. En Google Auth Platform configura la app como Externa y agrega tu correo en Usuarios de prueba.
+3. Crea un cliente de tipo Aplicación web. En Orígenes autorizados de JavaScript agrega `https://ventralcoma-source.github.io` y, para local, `http://127.0.0.1:5173`.
+4. Pega el ID en Huacal, o déjalo fijo en `YT_CLIENT_ID` dentro de `index.html`. El secreto no se usa.
+
+El video queda a la vista porque así lo piden las reglas de YouTube. El buscador tiene 100 búsquedas al día por proyecto, por eso busca con Enter y guarda los resultados un día.
 
 ## Correrlo en local
 
