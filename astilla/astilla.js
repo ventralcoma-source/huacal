@@ -1,4 +1,4 @@
-/* ASTILLA 0.1
+/* ASTILLA 0.2
    Motor de escenas sobre three.js. Nació dentro de Huacal: cada canción es un mundo que se arma, avanza y se desarma.
    Aquí no hay música, cuentas ni letras. El motor solo pide dos datos por cuadro: qué tanto va (0 a 1) y a qué velocidad corre el tiempo.
    Guía de uso en README.md, ejemplo sin reproductor en index.html. */
@@ -13,7 +13,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const VERSION='0.1.0';
+const VERSION='0.2.0';
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small=Math.min(innerWidth,innerHeight)<600, sm=THREE.MathUtils.smoothstep;
@@ -209,6 +209,9 @@ const lens=fs(lU,`uniform sampler2D tDiffuse,dz; uniform vec2 nf,px; uniform flo
   float coc(float z){ return clamp((max(0.,z-fo-5.)/z*2.2+max(0.,fo-6.5-z)/z*3.)*ap,0.,1.)*${small?'5.':'9.'}; }
   void main(){ float z0=lin(texture2D(dz,u).r), c0=coc(z0); vec3 a=texture2D(tDiffuse,u).rgb; float W=1.; if(ap>.01&&nl>1.){ for(int i=1;i<${small?14:30};i++){ float f=float(i)/${small?'14.':'30.'}, r=sqrt(f)*${small?'5.':'9.'}, g=float(i)*2.39996; vec2 q=u+vec2(cos(g),sin(g))*r*px; float z=lin(texture2D(dz,q).r), c=coc(z); if(z>z0) c=min(c,c0*2.); float w=smoothstep(r-1.,r+1.,c); a+=min(texture2D(tDiffuse,q).rgb,vec3(12.))*w; W+=w; } a/=W; }
     vec2 v=u-.5; a*=1.-dot(v,v)*mix(.22,.5,oscuro); float g=fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453)-.5; a+=a*g*.035; gl_FragColor=vec4(a,1.); }`);
+// cada cuadro de nubes se mezcla con los anteriores: se va el grano y el rayado sin subir la resolución
+let rtH=rtC.clone(), rtT=rtC.clone(), histo=false; const hU={c:{value:rtC.texture},h:{value:null},px:{value:new THREE.Vector2()},a:{value:1}};
+const histMat=fs(hU,`uniform sampler2D c,h; uniform vec2 px; uniform float a; varying vec2 u; void main(){ vec4 x=texture2D(c,u), mn=x, mx=x, me=vec4(0.); for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){ vec4 q=texture2D(c,u+vec2(i,j)*px); mn=min(mn,q); mx=max(mx,q); me+=q/9.; } vec4 v=clamp(texture2D(h,u),mn-(mx-mn)*.25-.004,mx+(mx-mn)*.25+.004); gl_FragColor=mix(v,mix(x,me,.35),a); }`);
 const fsq=new FullScreenQuad();
 
 /* ───────── Calidad ─────────
@@ -224,7 +227,7 @@ const claros=[cU.A.value,cU.B.value];
 function setQuality(name,scale=1){ level=name; Qx=LEVELS[name]; cut=scale; cloudRes=Qx.cloud; renderer.setPixelRatio(Math.min(devicePixelRatio,Qx.ratio)*scale); if(rtS.samples!==Qx.samples){ rtS.dispose(); rtS.samples=Qx.samples; }
   bloom.enabled=Qx.bloom; cU.st.value=Qx.steps; lU.nl.value=Qx.lens; if(sun.shadow.mapSize.x!==Qx.shadow){ sun.shadow.mapSize.set(Qx.shadow,Qx.shadow); sun.shadow.map?.dispose(); sun.shadow.map=null; } if(grassMesh) grassMesh.count=Math.floor(grassMesh.userData.n*Qx.grass); }
 const autoLevel=()=>SOFT?['ligera',.6]:small||IGPU?['media',1]:['alta',1];
-function sizeBuffers(w,h){ const r=renderer.getPixelRatio(), W=Math.max(4,Math.round(w*r)),H=Math.max(4,Math.round(h*r)); rtS.setSize(W,H); rtM.setSize(W,H); const cs=cloudRes/Math.max(1,r*.8); rtC.setSize(Math.ceil(W*cs),Math.ceil(H*cs)); mU.px.value.set(1/rtC.width,1/rtC.height); lU.px.value.set(r/W*1.1,r/H*1.1); composer.setPixelRatio(r); composer.setSize(w,h); }
+function sizeBuffers(w,h){ const r=renderer.getPixelRatio(), W=Math.max(4,Math.round(w*r)),H=Math.max(4,Math.round(h*r)); rtS.setSize(W,H); rtM.setSize(W,H); const cs=cloudRes/Math.max(1,r*.8); { const cw=Math.ceil(W*cs), ch=Math.ceil(H*cs); if(rtC.width!==cw||rtC.height!==ch) histo=false; for(const q of[rtC,rtH,rtT]) q.setSize(cw,ch); hU.px.value.set(1/cw,1/ch); } mU.px.value.set(1/rtC.width,1/rtC.height); lU.px.value.set(r/W*1.1,r/H*1.1); composer.setPixelRatio(r); composer.setSize(w,h); }
 let auto=true, slow=16, nextCut=0;
 function calidad(modo){ trial=null; lock=false; auto=modo==='auto'; setQuality(...(auto?autoLevel():[modo,1])); slow=16; nextCut=performance.now()+2500; }
 // una vez por cuadro. Devuelve true si cambió de nivel: ahí hay que volver a medir
@@ -297,7 +300,7 @@ function marca(dt,seg,bpm=96){ pulso.g*=Math.exp(-dt*7.5); const k=Math.floor(se
 /* ───────── Dibujar ───────── */
 const alCuadro=f=>renderer.setAnimationLoop(f);
 function dibuja(now){ frameN++; sun.shadow.autoUpdate=false; sun.shadow.needsUpdate=frameN%(Qx.skip*(SOFT?2:1))===0; camera.updateMatrixWorld(); skyU.iv.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).invert(); skyU.cp.value.copy(camera.position); mU.nf.value.set(camera.near,camera.far); mU.pj.value.set(1/camera.projectionMatrix.elements[0],1/camera.projectionMatrix.elements[5]); mU.ts.value.set(1/rtS.width,1/rtS.height); lU.fo.value=V.dist; lU.t.value=now*.001;
-  renderer.setRenderTarget(rtS); renderer.render(scene,camera); cU.fr.value=(cU.fr.value+.61803)%1; if(cU.k.value>.01&&(frameN%Qx.skip===0||Math.abs(cU.k.value-mU.k.value)>.02)){ renderer.setRenderTarget(rtC); fsq.material=cloudMat; fsq.render(renderer); } mU.k.value=cU.k.value; renderer.setRenderTarget(rtM); fsq.material=mixMat; fsq.render(renderer); renderer.setRenderTarget(null); composer.render(); }
+  renderer.setRenderTarget(rtS); renderer.render(scene,camera); cU.fr.value=(cU.fr.value+.61803)%1; if(cU.k.value>.01&&(frameN%Qx.skip===0||Math.abs(cU.k.value-mU.k.value)>.02)){ renderer.setRenderTarget(rtC); fsq.material=cloudMat; fsq.render(renderer); hU.h.value=rtH.texture; hU.a.value=histo?.14:1; histo=true; renderer.setRenderTarget(rtT); fsq.material=histMat; fsq.render(renderer); [rtH,rtT]=[rtT,rtH]; mU.c.value=rtH.texture; } if(cU.k.value<=.01) histo=false; mU.k.value=cU.k.value; renderer.setRenderTarget(rtM); fsq.material=mixMat; fsq.render(renderer); renderer.setRenderTarget(null); composer.render(); }
 
 export { VERSION, THREE,
   // ciclo
