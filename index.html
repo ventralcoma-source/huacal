@@ -2398,6 +2398,10 @@ const DEMO_LYR={aurora:['Salí sin mapa, con la radio encendida','El cielo apena
   salon:['Préstame un rato tu mano','que la pista ya se abrió','Traigo zapatos prestados','y bien puesto el corazón','Una vuelta y nos quedamos','hasta que apaguen el sol']};
 const parseLrc=t=>{ const o=[]; for(const l of t.split(/\r?\n/)){ const m=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)], x0=l.replace(/\[[^\]]*\]/g,'').trim(), seg=a=>(+a[1]*60+ +a[2])*1000, pw=[...x0.matchAll(/<(\d+):(\d+(?:\.\d+)?)>\s*([^<]*)/g)].filter(a=>a[3].trim()), x=x0.replace(/<[\d:.]+>/g,' ').replace(/\s+/g,' ').trim(); for(const a of m) o.push({t:seg(a),x,...(pw.length&&{ws:pw.map(q=>seg(q)-seg(a))})}); } return o.sort((a,b)=>a.t-b.t); };
 const limpio=s=>s.replace(/\s*[\(\[](feat|ft|con|with)\b.*?[\)\]]/i,'').replace(/\s+-\s+(remaster|live|en vivo|radio edit|single).*$/i,'').trim();
+/* LRCLIB guarda muchas copias de la misma letra y algunas van tarde o temprano. Gana la que más coincide con las demás, línea por línea */
+const firma=x=>x.firma??=parseLrc(x.syncedLyrics).filter(q=>q.x).slice(0,40).map(q=>[llana(q.x).replace(/[^\p{L}\p{N}]+/gu,'').slice(0,12),q.t]);
+function difLetra(a,b){ const d=[]; for(const [k,t] of firma(a)){ let m=null; for(const [q,u] of firma(b)) if(q===k&&(m==null||Math.abs(u-t)<Math.abs(m))) m=u-t; if(m!=null&&Math.abs(m)<9000) d.push(m); } return d.length<3?null:d.sort((x,y)=>x-y)[d.length>>1]; }
+function mayoria(l){ if(l.length<3) return l[0]; let g=l[0], gp=1e9; for(const a of l){ let p=0; for(const b of l) if(a!==b){ const d=difLetra(a,b); p+=d==null?1500:Math.min(Math.abs(d),3000); } if(p<gp-1){ gp=p; g=a; } } return g; }
 async function getLyrics(t){
   if(t.uri.startsWith('demo:')){ const l=DEMO_LYR[t.world]; return l?{sync:l.map((x,i)=>({t:S.dur*(.04+i*.155),x})),demo:true}:{none:true,demo:true}; }
   const deYT=t.uri.startsWith('yt:'); if(deYT&&!t.dur) return new Promise(()=>{}); // un enlace suelto no trae duración: se busca al empezar a sonar
@@ -2405,10 +2409,12 @@ async function getLyrics(t){
   const ask=async(p,q)=>{ const c=new AbortController(), k=setTimeout(()=>c.abort(),12000); try{ const x=await fetch(`https://lrclib.net/api/${p}?`+new URLSearchParams(q),{signal:c.signal}); if(x.status===404) return null; if(!x.ok) throw new Error('lrclib '+x.status); return await x.json(); } finally{ clearTimeout(k); } };
   const artist=t.artist.split(', ')[0], secs=Math.round(t.dur/1000); let j=null;
   if(deYT){ // el videoclip suele durar más que el disco: con sus partes sin música se sabe cuánto dura la canción y dónde va cada línea
-    const [C,l0]=await Promise.all([sinMusica(t.uri.slice(3)),ask('search',{track_name:limpio(t.name),artist_name:artist})]), fuera=C.reduce((a,[x,y])=>a+Math.min(y,t.dur)-Math.min(x,t.dur),0)/1000, ef=t.dur/1000-fuera, l=(l0||[]).filter(x=>x.syncedLyrics), cerca=(d,m)=>l.map(x=>({x,q:Math.abs(x.duration-d)})).filter(o=>o.q<=m).sort((a,b)=>a.q-b.q)[0]?.x, con=(x,o)=>x&&{...x,...o}, pri=x=>parseLrc(x.syncedLyrics).filter(q=>q.x).slice(0,2).map(q=>q.t),
+    const [C,l0]=await Promise.all([sinMusica(t.uri.slice(3)),ask('search',{track_name:limpio(t.name),artist_name:artist})]), fuera=C.reduce((a,[x,y])=>a+Math.min(y,t.dur)-Math.min(x,t.dur),0)/1000, ef=t.dur/1000-fuera, l=(l0||[]).filter(x=>x.syncedLyrics), cerca=(d,m)=>mayoria(l.map(x=>({x,q:Math.abs(x.duration-d)})).filter(o=>o.q<=m).sort((a,b)=>a.q-b.q).map(o=>o.x)),
+      // la duración que más se repite es la del disco
+      disco=(d,m)=>{ const c=l.filter(x=>Math.abs(x.duration-d)<=m), n=x=>c.filter(y=>Math.abs(y.duration-x.duration)<=3), g=c.reduce((a,x)=>n(x).length>a.length?n(x):a,[]); return mayoria(g); }, con=(x,o)=>x&&{...x,...o}, pri=x=>parseLrc(x.syncedLyrics).filter(q=>q.x).slice(0,2).map(q=>q.t),
       // hay letras que dicen durar lo que el video pero traen los tiempos del disco: si otra de distinta duración empieza igual, no se le cree
       copia=x=>x&&l.some(y=>{ const a=pri(x), b=pri(y); return Math.abs(y.duration-x.duration)>4&&a.length>1&&b.length>1&&a.every((v,i)=>Math.abs(v-b[i])<1200); }), igual=cerca(t.dur/1000,3);
-    j=(fuera>2?con(cerca(ef,4),{cortes:C}):null)||(copia(igual)&&l.some(y=>y.duration<igual.duration-4)?null:igual)||con(cerca(ef,45),{aprox:true,...(fuera>2&&{cortes:C})})||(l0||[]).find(x=>x.instrumental&&Math.abs(x.duration-secs)<=3)||(l0||[]).find(x=>x.plainLyrics)||null; }
+    j=(fuera>2?con(cerca(ef,4),{cortes:C}):null)||(copia(igual)&&l.some(y=>y.duration<igual.duration-4)?null:igual)||con(disco(ef,45),{aprox:true,...(fuera>2&&{cortes:C})})||(l0||[]).find(x=>x.instrumental&&Math.abs(x.duration-secs)<=3)||(l0||[]).find(x=>x.plainLyrics)||null; }
   else { j=await ask('get',{track_name:t.name,artist_name:artist,album_name:t.album||'',duration:secs}).catch(()=>null);
     if(!j||(!j.syncedLyrics&&!j.instrumental)){ const l=await ask('search',{track_name:limpio(t.name),artist_name:artist}), ok=(l||[]).filter(x=>Math.abs(x.duration-secs)<=3); j=ok.find(x=>x.syncedLyrics)||j||ok.find(x=>x.plainLyrics||x.instrumental)||null; } }
   if(deYT&&j&&!t.album&&j.albumName){ t.album=j.albumName; if(t===S.cur) paintRoom(); }
@@ -2580,7 +2586,7 @@ const trozos=x=>x.split(/\s+/).filter(Boolean), silL=x=>trozos(x).reduce((a,w)=>
 /* Lo que dura una sílaba en esta canción: la mediana entre línea y línea */
 function karSil(){ if(karSil.de===lines) return karSil.v; const d=lines.slice(0,-1).map((l,i)=>l.x?(lines[i+1].t-l.t)/silL(l.x):0).filter(v=>v>60&&v<900).sort((a,b)=>a-b); karSil.de=lines; return karSil.v=clamp(d[d.length>>1]||240,110,420); }
 function karTiempos(i){ const l=lines[i], fin=lines[i+1]?.t??S.dur, W=trozos(l.x); if(l.ws?.length===W.length) return W.map((w,k)=>({w,s:silabas(w),a:l.t+l.ws[k],b:Math.min(fin,l.t+(l.ws[k+1]??l.ws[k]+500))}));
-  const p=W.map((w,k)=>silabas(w)+(k===W.length-1?.7:/[,;:.!?…]$/.test(w)?.6:0)), tot=p.reduce((a,b)=>a+b,0), dura=Math.max(150,Math.min((fin-l.t)*.95,tot*karSil()*1.3)); let t=l.t; return W.map((w,k)=>{ const a=t; t+=dura*p[k]/tot; return{w,s:silabas(w),a,b:t}; }); }
+  const p=W.map((w,k)=>silabas(w)+(k===W.length-1?.7:/[,;:.!?…]$/.test(w)?.6:0)), tot=p.reduce((a,b)=>a+b,0), dura=Math.max(150,Math.min((fin-l.t)*.88,tot*karSil()*1.12)); let t=l.t; return W.map((w,k)=>{ const a=t; t+=dura*p[k]/tot; return{w,s:silabas(w),a,b:t}; }); }
 const karFin=i=>{ const w=karTiempos(i); return w.length?w.at(-1).b:lines[i].t; }, karSig=i=>{ while(++i<lines.length) if(lines[i].x) return i; return -1; };
 function karArma(i){ const W=karTiempos(i), o=$('karaL'), s=karSig(i); o.replaceChildren(...W.flatMap((w,k)=>{ const e=el('i',w.w); e.dataset.w=w.w; w.e=e; return k?[' ',e]:[e]; })); $('karaTr').textContent=karFijo!=null?'Toca ¡Ya! justo cuando empiecen a cantar esta línea':lines[i].tr||''; $('karaS').textContent=s<0||karFijo!=null?'':lines[s].x; o.classList.remove('entra'); void o.offsetWidth; o.classList.add('entra'); kr={i,de:lines,tr:lines[i].tr,W,N:null}; }
 /* Dónde cae la pelotita: una marca por sílaba */
@@ -2589,7 +2595,7 @@ function karMide(){ const o=$('karaL'); o.style.fontSize=''; let z=parseFloat(ge
 function karNota(x){ kr=null; $('karaL').textContent=''; $('karaTr').textContent=''; $('karaS').textContent=x; $('pelota').hidden=true; $('karaC').hidden=true; }
 function stepKar(){ const ver=karOn&&!panelOpen&&!!S.cur; if($('kara').hidden===ver){ $('kara').hidden=!ver; kr=null; } if(!ver) return;
   if(!lines.length){ const q=$('lyr').querySelector('.nota')?.textContent||'Esta letra no trae tiempos, así que no se puede seguir. Ábrela completa en Letra.'; if(kr||$('karaS').textContent!==q) karNota(q); return; }
-  let p=position()+70, i=-1; while(i+1<lines.length&&lines[i+1].t<=p) i++; let espera=false; if(karFijo!=null){ if(!lines[karFijo]?.x) return karSuelta(); i=karFijo; p=lines[i].t-1; } else if(i<0||!lines[i].x||p>karFin(i)+700){ const s=karSig(i); if(s>=0){ i=s; espera=p<lines[s].t; } else if(i<0||!lines[i].x) return karNota('♪'); }
+  let p=position()+140, i=-1; while(i+1<lines.length&&lines[i+1].t<=p) i++; let espera=false; if(karFijo!=null){ if(!lines[karFijo]?.x) return karSuelta(); i=karFijo; p=lines[i].t-1; } else if(i<0||!lines[i].x||p>karFin(i)+700){ const s=karSig(i); if(s>=0){ i=s; espera=p<lines[s].t; } else if(i<0||!lines[i].x) return karNota('♪'); }
   if(!kr||kr.i!==i||kr.de!==lines||kr.tr!==lines[i].tr) karArma(i); if(!kr.W.length) return; if(!kr.N) karMide();
   for(const w of kr.W){ const f=clamp((p-w.a)/(w.b-w.a),0,1); if(w.f!==f){ w.f=f; w.e.style.setProperty('--f',(f*100).toFixed(1)+'%'); w.e.classList.toggle('va',f>0&&f<1); } }
   const N=kr.N, z=kr.z, bote=calm?0:Rit.g*z*.34; let n=-1; while(n+1<N.length&&N[n+1].t<=p) n++; const a=N[Math.max(0,n)], b=N[n+1]; let x=a.x, y=a.y, ap=0;
@@ -2821,7 +2827,9 @@ async function abreEnlace({v,l}){ if(l&&tokenYT()){ const ts=await deLista(l), i
 function makeYT(){
   let p=null, creando=null, listo=false, dead=false, list=[], idx=0, cola=0, malos=0; cargaIframe().catch(()=>{});
   const enVideo=()=>p?.getVideoData?.()?.video_id===list[idx]?.uri.slice(3);
-  const reloj=()=>{ if(dead||!listo||!enVideo()) return; const s=p.getPlayerState(), d=p.getDuration()*1000; if(s===1||s===2){ const x=p.getCurrentTime()*1000; if(S.playing!==(s===1)||Math.abs(x-position())>350||Math.abs(d-S.dur)>1000) setClock(x,s===1,d||S.dur); } };
+  // el reproductor avisa por mensaje en qué segundo va y a qué hora lo midió: con eso el reloj queda a unos milisegundos del video
+  let avis=null; const oye=e=>{ if(dead||e.source!==p?.getIframe?.()?.contentWindow||!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)||typeof e.data!=='string') return; try{ const i=JSON.parse(e.data).info; if(i&&typeof i.currentTime==='number'){ const h=i.currentTimeLastUpdated_; avis={x:i.currentTime*1000,at:performance.now()-(h?clamp(Date.now()-h*1000,0,1500):0)}; if(S.playing&&enVideo()&&p.getPlayerState?.()===1){ const v=avis.x+(performance.now()-avis.at)*(p.getPlaybackRate?.()||1), er=v-position(); if(Math.abs(er)>25&&Math.abs(er)<=600){ S.pos=clamp(position()+er*(Math.abs(er)>180?1:.4),0,S.dur); S.at=performance.now(); } } } }catch{} }; addEventListener('message',oye);
+  const reloj=()=>{ if(dead) return removeEventListener('message',oye); if(!listo||!enVideo()) return; const s=p.getPlayerState(), d=p.getDuration()*1000; if(s===1||s===2){ const f=avis&&performance.now()-avis.at<1500&&s===1, x=f?avis.x+performance.now()-avis.at:p.getCurrentTime()*1000; if(S.playing!==(s===1)||Math.abs(x-position())>(f?120:350)||Math.abs(d-S.dur)>1000) setClock(x,s===1,d||S.dur); } };
   const timer=setInterval(reloj,500);
   const estado=e=>{ if(dead||!list.length) return; const s=e.data;
     if(s===0){ if(!enVideo()) return; return idx+1<list.length?go(idx+1):setClock(S.dur,false); }
@@ -2837,7 +2845,7 @@ function makeYT(){
     play(l,i){ list=[...l]; cola=0; malos=0; idx=i; return go(i); },
     async encolar(t){ list.splice(idx+1+cola++,0,t); },
     toggle(){ if(!listo) return; p.getPlayerState()===1?p.pauseVideo():p.playVideo(); }, pause(){ if(listo) p.pauseVideo(); },
-    seek(ms){ if(listo) p.seekTo(ms/1000,true); }, next:()=>go(idx+1), prev:()=>position()>3000?yt.seek(0):go(idx-1),
+    seek(ms){ if(listo) (avis=null,p).seekTo(ms/1000,true); }, next:()=>go(idx+1), prev:()=>position()>3000?yt.seek(0):go(idx-1),
     async queue(){ return list.slice(idx+1); }, volume(v){ if(listo) p.setVolume(v*100); },
     kill(){ dead=true; clearInterval(timer); try{ p?.destroy(); }catch{} $('ytCaja').replaceChildren(); $('ytCaja').hidden=true; yt=null; } }; }
 
