@@ -2407,12 +2407,14 @@ async function getLyrics(t){
   if(deYT&&j&&!t.album&&j.albumName){ t.album=j.albumName; if(t===S.cur) paintRoom(); }
   const out=!j?{none:true}:j.instrumental?{inst:true}:j.syncedLyrics?{sync:parseLrc(j.syncedLyrics),aprox:!!j.aprox,cortes:j.cortes}:j.plainLyrics?{plain:j.plainLyrics.split(/\r?\n/)}:{none:true}; lyrCache.set(t.uri,out); return out; }
 const el=(tag,text,cls)=>{ const e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; };
+/* Videos que SponsorBlock no tiene y cuyo desfase ya se midió con sus subtítulos: milisegundos que la letra va después que en el disco */
+const DESFASE={'5ksJn29AEgQ':4900};
 async function fillLyrics(){ const t=S.cur, box=$('lyr'); if(lyrFor===t) return; lyrFor=t; lines=[]; onLine=-2; say(''); freeT=0; box.className=''; box.replaceChildren(el('p',t?'Buscando la letra…':'Pon un disco para ver su letra','nota')); box.scrollTop=0; if(!t) return;
   let L; try{ L=await getLyrics(t); }catch{ if(lyrFor===t){ const b=el('button','No se pudo cargar la letra. Toca para intentar otra vez','nota'); b.onclick=()=>{ lyrFor=null; fillLyrics(); }; box.replaceChildren(b); } return; }
   if(lyrFor!==t) return;
   if(L.none||L.inst) return box.replaceChildren(el('p',L.inst?'Esta canción es instrumental':'No hay letra disponible para esta canción','nota'));
-  if(L.sync){ const A=ajuste(t.uri); $('restablece').hidden=!A.length; if(L.aprox&&!A.length&&!t.avisada){ t.avisada=true; toast('Esta letra es de otra versión. Si va desfasada, abre Letra, toca Sincronizar y luego la línea que estén cantando.',10000); }
-    lines=L.sync.map(l=>{ const b0=L.cortes?alVideo(l.t,L.cortes):l.t; return{b0,t:Math.max(0,b0+corre(A,b0)),x:l.x,ws:l.ws}; }).sort((a,b)=>a.t-b.t).map(l=>{ const b=el('button',l.x||'♪'); b.type='button'; b.onclick=()=>{ if(sincr) return ancla(l); freeT=0; setClock(l.t,S.playing); run(()=>engine.seek(l.t)); }; return{t:l.t,b0:l.b0,b,x:l.x,ws:l.ws}; }); box.replaceChildren(...lines.map(l=>l.b)); }
+  if(L.sync){ const mas=!L.cortes&&t.uri.startsWith('yt:')&&DESFASE[t.uri.slice(3)]||0, A=ajuste(t.uri); $('restablece').hidden=!A.length; if(L.aprox&&!mas&&!A.length&&!t.avisada){ t.avisada=true; toast('Esta letra es de otra versión. Si va desfasada, abre Letra, toca Sincronizar y luego la línea que estén cantando.',10000); }
+    lines=L.sync.map(l=>{ const b0=L.cortes?alVideo(l.t,L.cortes):l.t+mas; return{b0,t:Math.max(0,b0+corre(A,b0)),x:l.x,ws:l.ws}; }).sort((a,b)=>a.t-b.t).map(l=>{ const b=el('button',l.x||'♪'); b.type='button'; b.onclick=()=>{ if(sincr) return ancla(l); freeT=0; setClock(l.t,S.playing); run(()=>engine.seek(l.t)); }; return{t:l.t,b0:l.b0,b,x:l.x,ws:l.ws}; }); box.replaceChildren(...lines.map(l=>l.b)); }
   else { box.className='fija'; box.replaceChildren(...L.plain.map(x=>el('p',x||'\u00a0'))); }
   if(!L.demo){ const f=el('p','Letra de ','fuente'), a=el('a','LRCLIB'); a.href='https://lrclib.net'; a.target='_blank'; a.rel='noopener'; f.append(a); if(L.cortes){ const q=el('a','SponsorBlock'); q.href='https://sponsor.ajay.app'; q.target='_blank'; q.rel='noopener'; f.append('. Pausas del video de ',q); } box.append(f); }
   if(lines.length&&!L.demo&&(ctModo!=='no'||karOn)) ritBusca(t); if(tradOn) traduce(false); }
