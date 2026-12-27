@@ -2438,7 +2438,7 @@ $('bMas').onclick=()=>{ const t=S.tracks[S.sel]; if(!t) return; run(async()=>{ a
 /* ───────── YouTube ─────────
    Tu cuenta da los Me gusta, tus listas y el buscador (YouTube Data API, solo lectura). El sonido sale del reproductor oficial,
    que por reglas de YouTube tiene que quedarse a la vista. Sin cuenta también funciona, pegando enlaces. */
-const YT_CLIENT_ID = ''; // ID de cliente OAuth de Google, tipo "Aplicación web". Es público; nunca pongas aquí el secreto
+const YT_CLIENT_ID = '327433416947-it94jqa3vqfcvdq2475ccpgdb5bi4ppv.apps.googleusercontent.com'; // ID de cliente OAuth de Google, tipo "Aplicación web". Es público; nunca pongas aquí el secreto
 const YT_SCOPE='https://www.googleapis.com/auth/youtube.readonly', clienteYT=()=>YT_CLIENT_ID||store.get('ytcid')||'';
 let yt=null;
 const enYT=()=>!!yt&&engine===yt, enLinea=()=>enSpotify()||enYT(), tokenYT=()=>store.get('ytTok')&&Date.now()<+store.get('ytExp')?store.get('ytTok'):null;

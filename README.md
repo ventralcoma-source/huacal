@@ -10,15 +10,15 @@ Para conectar Spotify se necesita cuenta Premium.
 
 En **Conectar música** hay dos formas de usarlo:
 
-- **YouTube:** tus Me gusta, tus listas y el buscador. Necesita un ID de cliente OAuth de Google.
+- **YouTube:** tus Me gusta, tus listas y el buscador. Mientras la app de Google esté en modo de prueba, solo entran los correos agregados en Usuarios de prueba.
 - **YouTube sin cuenta:** pega el enlace de una canción en el buscador.
 
-Para sacar el ID de cliente:
+El ID de cliente ya viene en `YT_CLIENT_ID`, dentro de `index.html`. Para usar uno propio:
 
 1. En Google Cloud crea un proyecto y habilita YouTube Data API v3.
 2. En Google Auth Platform configura la app como Externa y agrega tu correo en Usuarios de prueba.
 3. Crea un cliente de tipo Aplicación web. En Orígenes autorizados de JavaScript agrega `https://ventralcoma-source.github.io` y, para local, `http://127.0.0.1:5173`.
-4. Pega el ID en Huacal, o déjalo fijo en `YT_CLIENT_ID` dentro de `index.html`. El secreto no se usa.
+4. Cambia `YT_CLIENT_ID` por el tuyo. El secreto no se usa.
 
 El video queda a la vista porque así lo piden las reglas de YouTube. El buscador tiene 100 búsquedas al día por proyecto, por eso busca con Enter y guarda los resultados un día.
 
