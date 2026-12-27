@@ -34,6 +34,8 @@ Abrir http://127.0.0.1:5173/
 
 Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a un lado de los muebles. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. El botón **Letras** cambia a otros estilos o las apaga. En vertical no aparecen.
 
+La frase y la letra del panel usan la misma tipografía y color. Si la letra va desfasada, se ajusta medio segundo con `[` y `]`, y se recuerda por canción.
+
 Las letras cambian con el ritmo:
 
 - **Ritmo: tempo.** Ni Spotify ni YouTube dejan leer su audio, así que el tempo se saca una vez de la muestra pública de 30 segundos de iTunes y se acomoda con los tiempos de la letra.
