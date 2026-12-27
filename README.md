@@ -38,6 +38,8 @@ El botón **Karaoke** (o la tecla `K`) pone la línea en grande abajo de los mue
 
 LRCLIB trae el tiempo de cada línea, no el de cada palabra. Dentro de la línea el tiempo se reparte por sílabas, así que es una aproximación. Si la letra trae tiempos por palabra, se usan esos.
 
+Si la letra va desfasada del video, toca **Sincronizar** (o la tecla `S`) sin salir del karaoke: la línea se queda quieta y tocas **¡Ya!** cuando la empiecen a cantar. Se recuerda por canción.
+
 ## Letras grandes
 
 Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a los dos lados de los muebles: la primera mitad a la izquierda y la segunda a la derecha. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. Las canciones sin entorno toman el estilo de su género (tabla `GENEROS`) y los colores de su portada. El botón **Letras** cambia a otros estilos o las apaga. En vertical no aparecen.
