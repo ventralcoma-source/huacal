@@ -30,6 +30,10 @@ python -m http.server 5173 --bind 127.0.0.1
 
 Abrir http://127.0.0.1:5173/
 
+## Letras grandes
+
+Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a un lado de los muebles. El botón **Letras** cambia el estilo (mezcla, rayadas, contorno, cortadas) o lo apaga. En vertical no aparece.
+
 ## Huacal Radio
 
 En `radio/` está la versión para transmitir en vivo con música propia, sin Spotify. Las instrucciones están en [radio/LEEME.md](radio/LEEME.md).
