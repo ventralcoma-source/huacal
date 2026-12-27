@@ -6,6 +6,8 @@ Demo: https://ventralcoma-source.github.io/huacal/
 
 Para conectar Spotify se necesita cuenta Premium.
 
+Las escenas corren sobre [Astilla](astilla/), el motor de este mismo repositorio.
+
 ## YouTube
 
 En **Conectar música** hay dos formas de usarlo:

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astilla</title>
+<meta name="description" content="Motor de escenas en 3D sobre three.js. Nació dentro de Huacal.">
+<style>
+@font-face{font-family:Anybody;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/anybody@5/files/anybody-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{height:100dvh;overflow:hidden;font:500 16px/1.4 Anybody,system-ui,sans-serif;background:var(--cuarto,#0b0b0e);color:var(--tinta,#f3efe8);transition:color .6s}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:fixed;inset:auto 0 0;padding:clamp(16px,3vw,40px);display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;background:linear-gradient(transparent,var(--cuarto,#0b0b0e))}
+h1{font-size:clamp(34px,6vw,84px);font-weight:800;font-stretch:135%;line-height:1;letter-spacing:-.02em}
+p{max-width:44ch;margin-top:8px;text-wrap:pretty}
+.mandos{display:grid;gap:12px;width:min(100%,430px)}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+button,select{font:inherit;font-weight:700;color:inherit;background:none;border:2px solid currentColor;border-radius:6px;height:44px;padding:0 14px;cursor:pointer}
+select option{color:#14201f;background:#fff}
+button[aria-pressed=true]{background:var(--tinta,#f3efe8);color:var(--cuarto,#0b0b0e);border-color:var(--tinta,#f3efe8)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+label{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:12px}
+input{width:100%;height:32px;accent-color:var(--tinta,#f3efe8)}
+@media(max-width:760px){p{display:none}main{gap:14px}}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"astilla":"./astilla.js?v=1"}}</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Escena en 3D"></canvas>
+<main>
+  <div><h1>Astilla</h1><p id="nota"></p></div>
+  <div class="mandos">
+    <div class="fila" id="mundos"></div>
+    <label>Avance <input id="avance" type="range" min="0" max="1" step=".001" value="0"></label>
+    <label>Tempo <input id="tempo" type="range" min="60" max="170" value="104"></label>
+    <div class="fila"><button id="corre" type="button" aria-pressed="true">Avanza solo</button><select id="calidad" aria-label="Calidad"><option value="auto">Calidad automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="ligera">Ligera</option></select></div>
+  </div>
+</main>
+<script type="module">
+import { THREE, inicia, registra, pon, mundo, paso, dibuja, alCuadro, mide, encuadra, camara, calidad, vigila, pulso, marca, calma, chico,
+  V3, hex, mix, lerp, clamp, suaviza, azar, campo, copias, coloca, listo, pinta, real, fisico, madera, caja, piso, agua, terreno, material, motas, estrellas, luz, muro, mira, tiempo, OSCURO, CLARO } from 'astilla';
+const $=id=>document.getElementById(id);
+
+/* Tres mundos de muestra. Ninguno sabe de música: solo leen avance, tiempo y pulso */
+const NOTAS={origen:'Todo empieza con astillas sueltas. Conforme avanza, cada una encuentra su lugar y arman un huacal.',mar:'Un mar de nubes con volumen. Conforme avanza, amanece.',laguna:'Piso de agua, cerros y luciérnagas. El anillo sale con cada golpe del tempo.'};
+registra({
+  origen(root){ const r=azar(9), P=[], W=2.7, D=1.8, tabla=(a,b,y,alto,gr,giro)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(l/.62)); for(let i=0;i<n;i++) for(const f of[-1,1]){ const u=(i+.5)/n; P.push({x:lerp(a[0],b[0],u),y:y+f*alto/4,z:lerp(a[1],b[1],u),l:l/n,h:alto/2,g:gr,ry:giro}); } };
+    for(let k=0;k<4;k++){ const y=.36+k*.62; tabla([-W,D],[W,D],y,.44,.09,0); tabla([-W,-D],[W,-D],y,.44,.09,0); tabla([-W,-D],[-W,D],y,.44,.09,Math.PI/2); tabla([W,-D],[W,D],y,.44,.09,Math.PI/2); }
+    for(let k=0;k<7;k++) tabla([-W,-D+.25+k*.52],[W,-D+.25+k*.52],.1,.09,.46,0);
+    for(const x of[-1,1]) for(const z of[-1,1]) for(let k=0;k<4;k++) P.push({x:x*(W-.12),y:.33+k*.62,z:z*(D-.12),l:.24,h:.62,g:.24,ry:0});
+    P.forEach(q=>{ const a=r()*6.283, R=5+r()*9; Object.assign(q,{X:Math.cos(a)*R,Y:1.5+r()*6.5,Z:Math.sin(a)*R*.7-2,en:.04+.62*(q.y/2.7)+r()*.16,a:r()*6,b:r()*6,v:.2+r()*.5}); });
+    const ve=madera(31,['#6b3f1c','#d9a566'],3), m=real(fisico({map:ve.map,bumpMap:ve.bump,bumpScale:.6,roughness:.72}),{e:.3,f:.3,loc:true}), o=copias(caja(1,1,1,.04,2),m,P.length); pinta(o,['#ffffff','#f3dcc0','#e8c79c','#fff1dc']); root.add(o);
+    piso(root,fisico({color:'#1a120c',roughness:.38,clearcoat:.4})); const l1=luz(root,'#ffb060',16,0,1.4,0), l2=luz(root,'#5a7cff',30,-9,6,-6), po=motas(chico?120:320,{box:[24,10,16],at:[0,5,-2],vel:[.05,.09,0],size:.05,color:'#ffd9a0',suma:true,parpadeo:.8}); root.add(po);
+    return{...OSCURO,ink:'#fff1dc',room:'#140d09',pitch:.3,look:p=>mira({env:'studio',envI:lerp(.12,.3,p),sunDir:V3(-.5,.8,.5),sun:hex('#ffe2ba'),power:lerp(1,2.6,p),bloom:.35,dof:.2,fog:[14,60],sky:['#0a0706',mix('#1b110b','#4a2a14',p),'#0a0706']}),
+      layout(){}, update(p,k,t){ const T=tiempo(t); P.forEach((q,i)=>{ const e=suaviza(p,q.en,q.en+.2), s=e*e*(3-2*e), w=1-s, a=T*q.v+q.a, g=1+pulso.g*.05*w; coloca(o,i,lerp(q.X*g+Math.sin(a)*.5,q.x,s),lerp(q.Y+Math.cos(a*1.3)*.5,q.y,s)+Math.sin(s*Math.PI)*.8,lerp(q.Z*g,q.z,s),q.l*.985*k+1e-4,q.h*.94*k+1e-4,q.g*k+1e-4,w*(T*q.v+q.a),q.ry+w*(T*q.v*.7+q.b),w*q.b); }); listo(o); l1.intensity=k*(6+p*70+pulso.g*30*p); l2.intensity=k*60; po.vivo(t,k); } }; },
+
+  mar(){ return{...CLARO,ink:'#1c1a2e',room:'#e9cfd2',cloud:0,pitch:.2,look:p=>({env:'sunrise',envI:lerp(.5,.8,p),sunDir:V3(-.7,lerp(.25,.55,p),.4),sun:mix('#d6c8ff','#ffd2a0',p),power:lerp(1.2,3,p),bloom:.12,dof:.05,sky:[mix('#2f3f86','#6f9bd2',p),mix('#d98fae','#ffd3a8',p),mix('#6f6da8','#d8c3c6',p)],glare:mix('#ff7f8a','#ffc98a',p),glareDir:V3(-.45,lerp(-.02,.18,p),-1),
+      cSun:mix('#f09aa8','#ffdcb4',p).multiplyScalar(lerp(1.3,3,p)),cTop:mix('#6f7fc0','#a9bfe2',p),cLow:mix('#54558f','#b59fb4',p)}), layout(){}, update(){} }; },
+
+  laguna(root,back){ const es=estrellas(back,chico?500:1100), ag=agua(root,{color:'#04101a',rugoso:.12,ola:.06}), ce=terreno(root,material('#0b2226',.95),(x,z)=>suaviza(-z,18,34)*(.8+campo(x*.11,2,z*.11)**2*13+campo(x*.4,5,z*.4)*.9),{z:-65.5}), an=muro(root,26,26,'void main(){ float d=length(w); gl_FragColor=vec4(b*exp(-pow((d-a.r*11.)*3.,2.))*a.g*k,1.); }',{pos:[0,.02,-1],cols:['#000','#6fe8ff'],suma:true,orden:3});
+    an.rotation.x=-Math.PI/2; const lu=motas(chico?90:240,{box:[30,5,22],at:[0,2.4,-6],vel:[.12,.04,0],size:.09,color:'#d9ff7a',suma:true,parpadeo:1,vaiven:.8}); root.add(lu); const l=luz(root,'#6fe8ff',26,0,2.5,-2); let n=-1, R=1;
+    return{...OSCURO,ink:'#e6fbff',room:'#04121a',pitch:.16,look:p=>mira({env:'night',envI:.7,sunDir:V3(.3,.6,-.5),sun:hex('#b9d4ff'),power:1.3,bloom:.4,dof:.1,space:.6,fog:[26,90],sky:['#030814',mix('#0a2030','#3a2a5c',p),'#04121a']}),
+      layout(){ es.layout(); }, update(p,k,t,dt){ if(n!==pulso.n){ n=pulso.n; R=0; } R=Math.min(1,R+dt*.9); an.u.a.value.setRGB(R,Math.pow(1-R,1.4),0); an.vivo(t,k,p); lu.vivo(t,k*(.3+.7*p)); es.op(k); ag.u.uT.value=tiempo(t); l.intensity=k*(16+pulso.g*70); } }; }
+});
+
+inicia({canvas:$('lienzo'),zonas:[]});
+function acomoda(){ const w=innerWidth,h=innerHeight,alto=w/h<.95; mide(w,h); encuadra({dir:V3(0,mundo()?.pitch??.3,1),tgt:V3(0,alto?1.2:.9,0),dist:alto?21:14.5,tall:alto}); }
+function ir(k){ const w=pon(k), s=document.documentElement.style; s.setProperty('--tinta',w.ink); s.setProperty('--cuarto',w.room); $('nota').textContent=NOTAS[k]; for(const b of $('mundos').children) b.setAttribute('aria-pressed',b.dataset.k===k); $('avance').value=0; acomoda(); }
+for(const[k,n]of[['origen','Origen'],['mar','Mar de nubes'],['laguna','Laguna']]){ const b=document.createElement('button'); b.type='button'; b.textContent=n; b.dataset.k=k; b.onclick=()=>ir(k); $('mundos').append(b); }
+let corre=!calma; $('corre').setAttribute('aria-pressed',corre); $('corre').onclick=()=>{ corre=!corre; $('corre').setAttribute('aria-pressed',corre); }; $('avance').oninput=()=>{ corre=false; $('corre').setAttribute('aria-pressed',false); };
+$('calidad').onchange=e=>{ calidad(e.target.value); acomoda(); };
+const pu={x:0,y:0}; addEventListener('pointermove',e=>{ pu.x=e.clientX/innerWidth*2-1; pu.y=e.clientY/innerHeight*2-1; });
+addEventListener('resize',acomoda); calidad('auto'); ir(['origen','mar','laguna'].find(k=>k===location.hash.slice(1))||'origen');
+let antes=performance.now(), seg=0;
+alCuadro(now=>{ const ms=now-antes; if(ms<12.5) return; antes=now; const dt=Math.min(.05,ms/1000); seg+=dt; if(vigila(now,ms)) acomoda();
+  if(corre) $('avance').value=Math.min(1,+$('avance').value+dt/18);
+  marca(dt,seg,+$('tempo').value); paso(dt,{avance:+$('avance').value}); camara(dt,now,pu.x,pu.y); dibuja(now); });
+</script>
+</body>
+</html>
