@@ -32,7 +32,12 @@ Abrir http://127.0.0.1:5173/
 
 ## Letras grandes
 
-Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a un lado de los muebles. El botón **Letras** cambia el estilo (mezcla, rayadas, contorno, cortadas) o lo apaga. En vertical no aparece.
+Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a un lado de los muebles. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. El botón **Letras** cambia a otros estilos o las apaga. En vertical no aparecen.
+
+Las letras cambian con el ritmo:
+
+- **Ritmo: tempo.** Ni Spotify ni YouTube dejan leer su audio, así que el tempo se saca una vez de la muestra pública de 30 segundos de iTunes y se acomoda con los tiempos de la letra.
+- **Ritmo: en vivo.** En Chrome o Edge de escritorio, comparte el sonido de la pestaña y sigue los golpes reales. No graba nada.
 
 ## Huacal Radio
 
