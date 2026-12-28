@@ -40,6 +40,12 @@ LRCLIB trae el tiempo de cada línea, no el de cada palabra. Dentro de la línea
 
 Si la letra va desfasada del video, toca **Sincronizar** (o la tecla `S`) sin salir del karaoke: la línea se queda quieta y tocas **¡Ya!** cuando la empiecen a cantar. Se recuerda por canción.
 
+## Cámara
+
+Con un disco puesto, si nadie mueve el mouse por tres segundos, la cámara empieza a viajar por el fondo y la interfaz se quita. Cambia de toma con el golpe de la canción. Al mover el mouse o tocar la pantalla, todo regresa. El botón **Cámara** (o la tecla `C`) la deja fija.
+
+Con YouTube solo usa tomas que no pierden de vista el video. Si el sistema pide menos movimiento, la cámara no viaja.
+
 ## Letras grandes
 
 Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a los dos lados de los muebles: la primera mitad a la izquierda y la segunda a la derecha. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. Las canciones sin entorno toman el estilo de su género (tabla `GENEROS`) y los colores de su portada. El botón **Letras** cambia a otros estilos o las apaga. En vertical no aparecen.

@@ -26,7 +26,7 @@ input{width:100%;height:32px;accent-color:var(--tinta,#f3efe8)}
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-"astilla":"./astilla.js?v=2"}}</script>
+"astilla":"./astilla.js?v=3"}}</script>
 </head>
 <body>
 <canvas id="lienzo" aria-label="Escena en 3D"></canvas>
@@ -36,11 +36,11 @@ input{width:100%;height:32px;accent-color:var(--tinta,#f3efe8)}
     <div class="fila" id="mundos"></div>
     <label>Avance <input id="avance" type="range" min="0" max="1" step=".001" value="0"></label>
     <label>Tempo <input id="tempo" type="range" min="60" max="170" value="104"></label>
-    <div class="fila"><button id="corre" type="button" aria-pressed="true">Avanza solo</button><select id="calidad" aria-label="Calidad"><option value="auto">Calidad automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="ligera">Ligera</option></select></div>
+    <div class="fila"><button id="corre" type="button" aria-pressed="true">Avanza solo</button><button id="cine" type="button" aria-pressed="false">Cámara de cine</button><select id="calidad" aria-label="Calidad"><option value="auto">Calidad automática</option><option value="alta">Alta</option><option value="media">Media</option><option value="ligera">Ligera</option></select></div>
   </div>
 </main>
 <script type="module">
-import { THREE, inicia, registra, pon, mundo, paso, dibuja, alCuadro, mide, encuadra, camara, calidad, vigila, pulso, marca, calma, chico,
+import { THREE, inicia, registra, pon, mundo, paso, dibuja, alCuadro, mide, encuadra, camara, cine, calidad, vigila, pulso, marca, calma, chico,
   V3, hex, mix, lerp, clamp, suaviza, azar, campo, copias, coloca, listo, pinta, real, fisico, madera, caja, piso, agua, terreno, material, motas, estrellas, luz, muro, mira, tiempo, OSCURO, CLARO } from 'astilla';
 const $=id=>document.getElementById(id);
 
@@ -71,6 +71,7 @@ function acomoda(){ const w=innerWidth,h=innerHeight,alto=w/h<.95; mide(w,h); en
 function ir(k){ const w=pon(k), s=document.documentElement.style; s.setProperty('--tinta',w.ink); s.setProperty('--cuarto',w.room); $('nota').textContent=NOTAS[k]; for(const b of $('mundos').children) b.setAttribute('aria-pressed',b.dataset.k===k); $('avance').value=0; acomoda(); }
 for(const[k,n]of[['origen','Origen'],['mar','Mar de nubes'],['laguna','Laguna']]){ const b=document.createElement('button'); b.type='button'; b.textContent=n; b.dataset.k=k; b.onclick=()=>ir(k); $('mundos').append(b); }
 let corre=!calma; $('corre').setAttribute('aria-pressed',corre); $('corre').onclick=()=>{ corre=!corre; $('corre').setAttribute('aria-pressed',corre); }; $('avance').oninput=()=>{ corre=false; $('corre').setAttribute('aria-pressed',false); };
+let viaja=false; $('cine').hidden=calma; $('cine').onclick=()=>{ viaja=!viaja; $('cine').setAttribute('aria-pressed',viaja); cine(viaja); };
 $('calidad').onchange=e=>{ calidad(e.target.value); acomoda(); };
 const pu={x:0,y:0}; addEventListener('pointermove',e=>{ pu.x=e.clientX/innerWidth*2-1; pu.y=e.clientY/innerHeight*2-1; });
 addEventListener('resize',acomoda); calidad('auto'); ir(['origen','mar','laguna'].find(k=>k===location.hash.slice(1))||'origen');
