@@ -335,7 +335,7 @@ header>*,footer .row,#avance,#browse{transition:opacity .7s}
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-"astilla":"./astilla/astilla.js?v=3"}}</script>
+"astilla":"./astilla/astilla.js?v=4"}}</script>
 </head>
 <body>
 <canvas id="stage" tabindex="0" aria-label="Tornamesa y caja de discos. Flechas izquierda y derecha para hojear, Enter para poner el disco, espacio para pausar."></canvas>
@@ -3441,6 +3441,7 @@ const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 /* En pantallas rápidas pinta todos los cuadros (hasta 165 por segundo). Si la tarjeta no los sostiene, regresa a uno de cada dos: parejo se ve mejor que rápido y a tirones */
 let hzU=now0(), hz=16.7, libre_=true, ritmoC=0, ritmoT=0, pasa=0; function now0(){ return performance.now(); }
 alCuadro(now=>{
+  if(now<=last) return; // el primer cuadro puede traer una hora anterior a la de la carga
   const q=now-hzU; hzU=now; if(q>2&&q<60) hz=Math.min(hz+.004,lerp(hz,Math.max(4,q),q<hz?.2:.003));
   const paso_=hz<5.8?2:hz<11.5&&!libre_?2:1; if(++pasa<paso_&&now-last<13) return; pasa=0;
   if(libre_&&hz<11.5&&document.hasFocus()){ ritmoC=damp(ritmoC,now-last>hz*1.6?1:0,.6,Math.min(.05,(now-last)/1000)); if(ritmoC>.45&&now>ritmoT){ libre_=false; ritmoC=0; } } else if(!libre_&&now>ritmoT+60000){ libre_=true; ritmoC=0; ritmoT=now+4000; }

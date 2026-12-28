@@ -367,7 +367,7 @@ function aireDe(dt,w,L){ const o=w&&live[worldKey], k=o?sm(o.k,0,1):0, cl=w?Math
   const e=o.root.userData.espejo, ke=!e||e.o.visible===false?0:(L.espejo??e.k); eU.k.value=damp(eU.k.value,ke*k,4,dt); if(e){ eU.y0.value=e.o.getWorldPosition(vL).y; eU.ol.value=e.u?e.u.uO.value:0; eU.uT.value=e.u?e.u.uT.value:0; eU.ru.value=e.rugoso; } }
 /* Avanza todo un cuadro. avance: de 0 a 1, qué tanto va. vel: a qué velocidad corre el tiempo del mundo.
    Devuelve la mirada actual (L), el mundo (w), el factor de mezcla (f) y el tiempo (t), por si hay que teñir algo más */
-function paso(dt,{avance=0,vel=1}={}){
+function paso(dt,{avance=0,vel=1}={}){ dt=Math.max(0,dt);
   wt+=dt*(calm?.15:vel); wp=damp(wp,avance,5,dt);
   shake=0; let ck=0; for(const key in live){ const o=live[key], on=key===worldKey; o.k=calm?+on:clamp(o.k+(on?dt/1.8:-dt/.6),0,1); o.root.visible=o.back.visible=o.k>0; if(o.k>0){ if(on) o.p=wp; const k=sm(o.k,0,1); o.w.update(o.p??0,k,wt,dt); if(on) shake=o.w.shake||0; if(o.w.cloud!=null&&(on||!ck)){ ck=k; cU.mode.value=o.w.cloud; } } }
   cU.k.value=ck; cU.t.value=wt;
@@ -412,10 +412,10 @@ function encuadra({dir,tgt=V3(0,.8,0),dist=16,tall=camera.aspect<.95}){ dir=dir.
   backdrop.position.copy(tgt); backdrop.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(M.position,tgt,M.up)); for(const k in live) live[k].w.layout(); }
 const desde=(az,el,v)=>v.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
 // x, y: de -1 a 1, para asomarse con el puntero
-function camara(dt,now,x=0,y=0){ if(!spread) return; spread.dir.lerp(spread.goal,1-Math.exp(-2.5*dt)).normalize(); if(!calm){ cam.x=damp(cam.x,x,3,dt); cam.y=damp(cam.y,y,3,dt); }
+function camara(dt,now,x=0,y=0){ if(!spread) return; dt=Math.max(0,dt); spread.dir.lerp(spread.goal,1-Math.exp(-2.5*dt)).normalize(); if(!calm){ cam.x=damp(cam.x,x,3,dt); cam.y=damp(cam.y,y,3,dt); }
   const tg=spread.tgt, az0=Math.atan2(spread.dir.x,spread.dir.z), el0=Math.asin(spread.dir.y), B=[az0,el0,spread.dist,tg.x,tg.y,tg.z,1], on=C.on&&!!worldKey; let P=B;
   C.k=clamp(C.k+(on?dt/2.2:-dt/.9),0,1); if(C.k>0){ if(C.mundo!==worldKey){ C.mundo=worldKey; C.orden=[]; C.q=1; }
-    if(on){ C.t+=dt; const s=C.to?.s||0; if(!C.to||C.t>s&&(pulso.n!==C.pn&&pulso.n%4===0||C.t>s+2.6)) otraToma(); } C.pn=pulso.n;
+    if(!C.to) otraToma(); if(on){ C.t+=dt; const s=C.to.s; if(C.t>s&&(pulso.n!==C.pn&&pulso.n%4===0||C.t>s+2.6)) otraToma(); } C.pn=pulso.n;
     const T=C.to, u=clamp(C.t/((T.s||6)+2.6),0,1), gi=(mundo()?.giro??1)*(spread.tall?.45:1), v=T.a.map((q,i)=>lerp(q,T.b[i],u)); let S=[az0+v[0]*C.espejo*gi*G,Math.max(3.4*G,el0+(v[1]-(spread.tall?10:0))*G),spread.dist*(spread.tall?lerp(1,v[2],.45):v[2]),tg.x+(spread.tall?0:v[3]),tg.y+v[4]+(spread.tall?.8:0),tg.z+(spread.tall?0:v[6]||0),v[5]];
     if(C.tr<1){ C.tr=Math.min(1,C.tr+dt/.62); const q=ida(C.tr); S=S.map((z,i)=>lerp(C.de[i],z,q)); } const k=C.k*C.k*(3-2*C.k); P=B.map((z,i)=>lerp(z,S[i],k)); C.P=S; C.foco=damp(C.foco,(T.foco||0)*k,5,dt); C.lente=on&&C.k>.98?T.lente||0:0; }
   else { C.foco=damp(C.foco,0,5,dt); C.lente=0; }
@@ -433,7 +433,8 @@ const golpe=(f=1)=>{ pulso.g=Math.max(pulso.g,f); pulso.n++; };
 function marca(dt,seg,bpm=96){ pulso.g*=Math.exp(-dt*7.5); const k=Math.floor(seg*bpm/60); if(k!==marcaK){ if(marcaK!==null) golpe(k%4===0?1:.72); marcaK=k; } }
 
 /* ───────── Dibujar ───────── */
-const alCuadro=f=>renderer.setAnimationLoop(f); let antesD=0;
+// si un cuadro falla se avisa una vez y se sigue con el próximo: un error no debe dejar la pantalla vacía
+const fallas=new Set(), alCuadro=f=>renderer.setAnimationLoop(t=>{ try{ f(t); }catch(e){ if(!fallas.has(e.message)){ fallas.add(e.message); console.error(e); } } }); let antesD=0;
 const pinta_=(m,a)=>{ renderer.setRenderTarget(a); fsq.material=m; fsq.render(renderer); };
 const junta=(c,h,t,px,a,tope)=>{ hU.c.value=c.texture; hU.h.value=h.texture; hU.px.value.set(1/c.width,1/c.height); hU.a.value=a; hU.tope.value=tope; pinta_(histMat,t); };
 const mvE=V3(); // qué tanto se movió la imagen desde el cuadro pasado
