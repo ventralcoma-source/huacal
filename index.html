@@ -226,7 +226,8 @@ body:has(#ytCaja:not([hidden],.roc)) #toast{max-width:min(440px,calc(100vw - 32p
 #karaC{position:absolute;top:-14px;display:flex;gap:10px}
 #karaC b{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}#karaC b.on{background:var(--ink)}
 .conKara:not(.panel) #frase{opacity:0;visibility:hidden}
-.conCartel #frase:not(.dos){visibility:hidden}.conCartel #frase.dos span{display:none}
+.conCartel #frase{visibility:hidden}
+.ctTr{position:absolute;left:0;width:100%;text-align:center;font-weight:700;font-stretch:104%;line-height:1.22;text-wrap:balance;color:var(--ink);text-shadow:0 0 3px var(--room),0 0 9px var(--room),0 0 20px var(--room);animation:ctEntra .3s cubic-bezier(.2,1.3,.4,1) both}
 .conKara #title{font-size:clamp(20px,2vw,30px);-webkit-line-clamp:1;max-width:32ch}
 #letrotas{position:fixed;inset:0;overflow:hidden;pointer-events:none;transition:opacity .3s}
 .panel #letrotas{opacity:0}
@@ -318,7 +319,6 @@ header>*,footer .row,#avance,#browse{transition:opacity .7s}
   #bPrev{left:calc(var(--pad) - 6px)}#bNext{right:calc(var(--pad) - 6px)}
   .panel #veil{opacity:.72}
   :is(.panel,.conKara) :is(#bPrev,#bNext){display:none}
-  .conCartel #frase.dos small{font-size:17px}
   #kara{height:clamp(170px,27vh,260px);gap:.5em;padding-bottom:16px}
   .conKara footer::before{opacity:0}
   #karaL{font-size:clamp(30px,9.4vw,44px);line-height:1.36}
@@ -3758,11 +3758,12 @@ function ctFranjas(){ if(!$('ytCaja').hidden||V.tall||performance.now()-viajaT<7
 let ctLugar='';
 function ctLinea(l,fin){ ctQuita(); if(karFijo!=null||ctModo==='no'||!l?.x||V.tall&&karOn||panelOpen||document.hidden) return; const E=ctEstilo(), W=trozos(l.x), largo=W.join(' ').length, i=lines.indexOf(l), dura=i<0?(fin-l.t)*.8:karFin(i)-l.t; let P;
   const dos=(A,B)=>{ if(W.length<4) return[[A,l.x,0,1],[B,l.x,0,1]]; let n=1, d=1e9; for(let q=1;q<W.length;q++){ const e=Math.abs(W.slice(0,q).join(' ').length-largo/2); if(e<d){ d=e; n=q; } } const a=W.slice(0,n).join(' '), c=a.length/largo; return[[A,a,0,c],[B,W.slice(n).join(' '),c,1-c]]; };
-  if(V.tall) P=ctZonaAlta(l.tr).map(z=>[z,l.x,0,1]); else { const L=ctZonas(), {alta,baja}=ctFranjas(), izq=z=>({...z,w:z.w*.56}), der=z=>({...z,x:z.x+z.w*.44,w:z.w*.56}), H={}; if(L.length===2) H.lados=()=>dos(...L); if(alta) H.arriba=()=>[[alta,l.x,0,1]]; if(baja) H.abajo=()=>[[baja,l.x,0,1]]; if(alta&&baja&&W.length>3){ H.cruz=()=>dos(izq(alta),der(baja)); H.cruz2=()=>dos(der(alta),izq(baja)); H.pila=()=>dos(alta,baja); } if(W.length<6&&(alta||baja)) L.forEach((z,q)=>H['lado'+q]=()=>[[z,l.x,0,1]]);
+  if(V.tall) P=ctZonaAlta('').map(z=>[z,l.x,0,1]); else { const L=ctZonas(), {alta,baja}=ctFranjas(), izq=z=>({...z,w:z.w*.56}), der=z=>({...z,x:z.x+z.w*.44,w:z.w*.56}), H={}; if(L.length===2) H.lados=()=>dos(...L); if(alta) H.arriba=()=>[[alta,l.x,0,1]]; if(baja) H.abajo=()=>[[baja,l.x,0,1]]; if(alta&&baja&&W.length>3){ H.cruz=()=>dos(izq(alta),der(baja)); H.cruz2=()=>dos(der(alta),izq(baja)); H.pila=()=>dos(alta,baja); } if(W.length<6&&(alta||baja)) L.forEach((z,q)=>H['lado'+q]=()=>[[z,l.x,0,1]]);
     if(!Object.keys(H).length&&L.length) H.lados=()=>L.map(z=>[z,l.x,0,1]); const K=Object.keys(H), k=K.length>1?K.filter(q=>q!==ctLugar):K; ctLugar=k[Math.floor(Math.random()*k.length)]||''; P=ctLugar?H[ctLugar]():[]; }
-  if(!P.length) return ctFrase(!V.tall&&performance.now()-viajaT<750); ctL=P.map(([z,x,c0,c])=>ctCartel(z,x,E,l.t+dura*c0,dura*c)).filter(Boolean); ctFrase(ctL.length); }
-function ctCartel(z,x,E,t,dura){ const f=ctFilas(x,z,E.min); if(!f.length) return null;
-  let hs=f.map(t=>{ const q=ctMide(E.f||'condensed 800 100px Anybody, sans-serif',t); return clamp(z.w*.96*q.h/q.w,z.h*.075,z.h*.4); }); const sep=E.min?1.05:1.15, tot=hs.reduce((a,b)=>a+b*sep,0), k=Math.min(z.h*.94/tot,E.f?1.12:1.3); hs=hs.map(h=>h*k); const alto=hs.reduce((a,b)=>a+b*sep,0), o=el('div',null,'cartel mv-'+E.mov); ctNum++; const r=rng(ctNum*97+x.length); o.style.cssText=`left:${z.x}px;top:${z.y+(z.h-alto)*.45}px;width:${z.w}px;transform:rotate(${((r()-.5)*(z.ancha?2.6:7)).toFixed(2)}deg)`; $('letrotas').append(o);
+  if(!P.length) return ctFrase(!V.tall&&performance.now()-viajaT<750); ctL=P.map(([z,x,c0,c],q)=>ctCartel(z,x,E,l.t+dura*c0,dura*c,q?'':l.tr)).filter(Boolean); ctFrase(ctL.length); }
+/* tr: la traducción va chica debajo de la letra grande, dentro del mismo cartel */
+function ctCartel(z,x,E,t,dura,tr=''){ let ht=0, ft=0; if(tr){ ft=clamp(innerWidth*.0135,15,26); const alto=()=>Math.ceil(tr.length*ft*.6/(z.w*.94))*ft*1.22+8; while(ft>13&&alto()>z.h*.42) ft--; ht=Math.min(alto(),z.h*.5); z={...z,h:z.h-ht}; } const f=ctFilas(x,z,E.min); if(!f.length) return null;
+  let hs=f.map(t=>{ const q=ctMide(E.f||'condensed 800 100px Anybody, sans-serif',t); return clamp(z.w*.96*q.h/q.w,z.h*.075,z.h*.4); }); const sep=E.min?1.05:1.15, tot=hs.reduce((a,b)=>a+b*sep,0), k=Math.min(z.h*.94/tot,E.f?1.12:1.3); hs=hs.map(h=>h*k); const alto=hs.reduce((a,b)=>a+b*sep,0), o=el('div',null,'cartel mv-'+E.mov); ctNum++; const r=rng(ctNum*97+x.length); o.style.cssText=`left:${z.x}px;top:${z.y+(z.h-alto)*.45}px;width:${z.w}px;transform:rotate(${((r()-.5)*(z.ancha?2.6:7)).toFixed(2)}deg)`; if(tr){ const m=el('div',tr,'ctTr'); m.style.cssText=`top:${(alto+4).toFixed(1)}px;font-size:${ft}px`; o.append(m); } $('letrotas').append(o);
   return{o,z,f,hs,E,sep,t,dura,sem:ctNum*1009,hechas:0,y:0,filas:[]}; }
 /* Un solo dibujo por cuadro: primero las filas que ya toca cantar, luego sus otras versiones */
 function ctPaso(){ if(!ctL) return; if(panelOpen||V.tall&&karOn) return ctQuita(); const p=position()+120;
