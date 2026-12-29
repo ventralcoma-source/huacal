@@ -42,13 +42,13 @@ Si la letra va desfasada del video, toca **Sincronizar** (o la tecla `S`) sin sa
 
 ## Cámara
 
-Con un disco puesto, si nadie mueve el mouse por tres segundos, la cámara empieza a viajar por el fondo y la interfaz se quita. Cambia de toma con el golpe de la canción. Al mover el mouse o tocar la pantalla, todo regresa. El botón **Cámara** (o la tecla `C`) la deja fija.
+Con un disco puesto, si nadie mueve el mouse por tres segundos, la cámara empieza a viajar por el fondo y la interfaz se quita. Cambia de toma con el golpe de la canción, y entre más rápido el tempo, más se aloca: tomas más cortas, más cortes, ladeos y empujones con el ritmo. En una balada va lenta. Al mover el mouse o tocar la pantalla, todo regresa. El botón **Cámara** (o la tecla `C`) la deja fija.
 
 Con YouTube solo usa tomas que no pierden de vista el video. Si el sistema pide menos movimiento, la cámara no viaja.
 
 ## Letras grandes
 
-Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel a los dos lados de los muebles: la primera mitad a la izquierda y la segunda a la derecha. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. Las canciones sin entorno toman el estilo de su género (tabla `GENEROS`) y los colores de su portada. El botón **Letras** cambia a otros estilos o las apaga. En vertical no aparecen.
+Cuando la canción tiene letra sincronizada, cada línea también se arma como cartel. Cambia de lugar en cada una: a los lados de los muebles, arriba, abajo, cruzada o de un solo lado. Con YouTube solo va a los lados, para no tapar el video. Cada entorno tiene su tipografía, colores y técnica en la tabla `TEMA`. Las canciones sin entorno toman el estilo de su género (tabla `GENEROS`) y los colores de su portada. Mientras están, la frase chica de en medio no sale. El botón **Letras** cambia a otros estilos o las apaga.
 
 La frase y la letra del panel usan la misma tipografía y color. En YouTube los videoclips traen intros y pausas que el disco no tiene. Huacal las toma de [SponsorBlock](https://sponsor.ajay.app) (datos de su comunidad, licencia CC BY-NC-SA 4.0) y recorre la letra sola. Si un video no está marcado, abre **Letra**, toca **Sincronizar** y luego la línea que estén cantando. Con `[` y `]` se afina medio segundo. Todo se recuerda por canción.
 

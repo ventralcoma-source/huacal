@@ -13,7 +13,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const VERSION='0.3.0';
+const VERSION='0.4.0';
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small=Math.min(innerWidth,innerHeight)<600, sm=THREE.MathUtils.smoothstep;
@@ -395,14 +395,23 @@ const TOMAS=[
   {a:[-5,11,1.04,0,-.2,1],b:[4,0,.80,0,.5,1],s:7,suave:1},
   {a:[-6,-6,.84,0,1.9,1.16],b:[6,-7,.72,0,2.1,1.16],s:7},
   {a:[-24,3,.60,2.2,.5,1],b:[-9,0,.52,2.4,.6,1],s:6,foco:.4}];
-const C={on:false,suave:false,k:0,i:-1,t:0,tr:1,de:null,to:null,n:0,orden:[],mundo:null,P:null,foco:0,lente:0,q:1}, qF=new THREE.Quaternion(), vF=V3(), tF=V3();
+/* Tomas movidas: solo entran cuando la canción es rápida. ladeo: cuánto se ladea la cámara, en grados, de a hacia b */
+const LOCAS=[
+  {a:[-17,-10,.64,0,.6,1.3],b:[15,-9,.5,0,.9,1.3],s:5,ladeo:[-8,7]},
+  {a:[0,17,.95,0,-.2,1],b:[-3,-4,.52,0,.6,1.1],s:5,ladeo:[5,0]},
+  {a:[-3,-2,1.02,0,.2,.82],b:[3,-2,.5,0,.5,1.68],s:4.5},
+  {a:[25,-2,.52,1.6,.4,1],b:[-22,1,.54,-1.6,.5,1],s:5.5,ladeo:[6,-6]},
+  {a:[-8,-9,.46,-2.4,0,1.35],b:[-25,-7,.36,-2.4,.2,1.35],s:4,foco:.3,ladeo:[9,3]},
+  {a:[8,8,.38,-2.4,.1,1],b:[-16,14,.31,-2.5,0,1],s:4,foco:.5,ladeo:[-5,6]}];
+const C={loco:0,quiere:0,vaiven:0,on:false,suave:false,k:0,i:-1,t:0,tr:1,de:null,to:null,n:0,orden:[],mundo:null,P:null,foco:0,lente:0,q:1}, qF=new THREE.Quaternion(), vF=V3(), tF=V3();
 const corta=()=>{ histo=histoA=false; nuevo=true; }; let nuevo=true;
 /* on: la cámara viaja sola. suave: solo tomas que no pierden de vista lo del centro (por ejemplo, un video que debe verse) */
-function cine(on,{suave=false}={}){ on=!!on&&!calm; if(suave!==C.suave){ C.suave=suave; C.orden=[]; if(suave&&C.to&&!C.to.suave) C.t=1e3; } if(on===C.on) return; C.on=on; if(on&&C.k<.05){ C.i=-1; C.orden=[]; C.to=null; } }
+// loco: de 0 a 1. Entre más alto, tomas más cortas, más cortes, latigazos y ladeos
+function cine(on,{suave=false,loco=0}={}){ on=!!on&&!calm; C.quiere=clamp(loco,0,1)*(suave?.55:1); if(suave!==C.suave){ C.suave=suave; C.orden=[]; if(suave&&C.to&&!C.to.suave) C.t=1e3; } if(on===C.on) return; C.on=on; if(on&&C.k<.05){ C.i=-1; C.orden=[]; C.to=null; } }
 const enCine=()=>C.k;
-function tomasDe(){ const w=mundo(), l=(w?.tomas||TOMAS); return C.suave?l.filter(x=>x.suave).concat(l.some(x=>x.suave)?[]:TOMAS.filter(x=>x.suave)):l; }
-function otraToma(){ if(!C.orden.length){ const l=tomasDe(); C.orden=l.map((x,i)=>[i?Math.random():C.to?1:-1,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); if(C.orden[0]===C.to&&C.orden.length>1) C.orden.push(C.orden.shift()); }
-  const x=C.orden.shift(), fija=x.fija||x.lente||C.to?.lente||C.n%3===1; C.n++; if(C.to){ if(fija){ C.tr=1; corta(); } else { C.de=C.P; C.tr=0; } } C.to=x; C.t=0; C.espejo=!mundo()?.tomas&&!x.a[3]&&C.n%2?-1:1; }
+function tomasDe(){ const w=mundo(), l=[...(w?.tomas||TOMAS)]; return C.suave?l.filter(x=>x.suave).concat(l.some(x=>x.suave)?[]:TOMAS.filter(x=>x.suave)):l; }
+function otraToma(){ if(!C.orden.length){ const l=tomasDe(); if(C.loco>.3&&!C.suave) l.push(...LOCAS); C.orden=l.map((x,i)=>[i?Math.random():C.to?1:-1,x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); if(C.orden[0]===C.to&&C.orden.length>1) C.orden.push(C.orden.shift()); }
+  const x=C.orden.shift(), fija=x.fija||x.lente||C.to?.lente||(C.loco>.3?Math.random()<.25+.4*C.loco:C.n%3===1); C.n++; if(C.to){ if(fija){ C.tr=1; corta(); } else { C.de=C.P; C.tr=0; } } C.to=x; C.t=0; C.espejo=!mundo()?.tomas&&!x.a[3]&&C.n%2?-1:1; }
 const ida=u=>u<.5?8*u*u*u*u:1-Math.pow(-2*u+2,4)/2;
 function mide(w,h){ renderer.setSize(w,h,false); sizeBuffers(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 // dir: desde dónde se ve. tgt: a qué punto. dist: qué tan lejos. Entre dos encuadres la cámara viaja sola
@@ -413,15 +422,15 @@ function encuadra({dir,tgt=V3(0,.8,0),dist=16,tall=camera.aspect<.95}){ dir=dir.
 const desde=(az,el,v)=>v.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
 // x, y: de -1 a 1, para asomarse con el puntero
 function camara(dt,now,x=0,y=0){ if(!spread) return; dt=Math.max(0,dt); spread.dir.lerp(spread.goal,1-Math.exp(-2.5*dt)).normalize(); if(!calm){ cam.x=damp(cam.x,x,3,dt); cam.y=damp(cam.y,y,3,dt); }
-  const tg=spread.tgt, az0=Math.atan2(spread.dir.x,spread.dir.z), el0=Math.asin(spread.dir.y), B=[az0,el0,spread.dist,tg.x,tg.y,tg.z,1], on=C.on&&!!worldKey; let P=B;
-  C.k=clamp(C.k+(on?dt/2.2:-dt/.9),0,1); if(C.k>0){ if(C.mundo!==worldKey){ C.mundo=worldKey; C.orden=[]; C.q=1; }
-    if(!C.to) otraToma(); if(on){ C.t+=dt; const s=C.to.s; if(C.t>s&&(pulso.n!==C.pn&&pulso.n%4===0||C.t>s+2.6)) otraToma(); } C.pn=pulso.n;
-    const T=C.to, u=clamp(C.t/((T.s||6)+2.6),0,1), gi=(mundo()?.giro??1)*(spread.tall?.45:1), v=T.a.map((q,i)=>lerp(q,T.b[i],u)); let S=[az0+v[0]*C.espejo*gi*G,Math.max(3.4*G,el0+(v[1]-(spread.tall?10:0))*G),spread.dist*(spread.tall?lerp(1,v[2],.45):v[2]),tg.x+(spread.tall?0:v[3]),tg.y+v[4]+(spread.tall?.8:0),tg.z+(spread.tall?0:v[6]||0),v[5]];
-    if(C.tr<1){ C.tr=Math.min(1,C.tr+dt/.62); const q=ida(C.tr); S=S.map((z,i)=>lerp(C.de[i],z,q)); } const k=C.k*C.k*(3-2*C.k); P=B.map((z,i)=>lerp(z,S[i],k)); C.P=S; C.foco=damp(C.foco,(T.foco||0)*k,5,dt); C.lente=on&&C.k>.98?T.lente||0:0; }
+  const tg=spread.tgt, az0=Math.atan2(spread.dir.x,spread.dir.z), el0=Math.asin(spread.dir.y), B=[az0,el0,spread.dist,tg.x,tg.y,tg.z,1,0], on=C.on&&!!worldKey; let P=B;
+  C.loco=damp(C.loco,C.quiere,1.5,dt); const lo=C.loco, du=lerp(1.12,.36,lo), ho=lerp(2.6,.9,lo); C.k=clamp(C.k+(on?dt/2.2:-dt/.9),0,1); if(C.k>0){ if(C.mundo!==worldKey){ C.mundo=worldKey; C.orden=[]; C.q=1; }
+    if(!C.to) otraToma(); if(on){ C.t+=dt; const s=C.to.s*du; if(C.t>s&&(pulso.n!==C.pn&&pulso.n%(lo>.6?2:4)===0||C.t>s+ho)) otraToma(); } C.pn=pulso.n;
+    const T=C.to, u=clamp(C.t/((T.s||6)*du+ho),0,1), gi=(mundo()?.giro??1)*(spread.tall?.45:1), v=T.a.map((q,i)=>lerp(q,T.b[i],u)); let S=[az0+v[0]*C.espejo*gi*G,Math.max(3.4*G,el0+(v[1]-(spread.tall?10:0))*G),spread.dist*(spread.tall?lerp(1,v[2],.45):v[2]),tg.x+(spread.tall?0:v[3]),tg.y+v[4]+(spread.tall?.8:0),tg.z+(spread.tall?0:v[6]||0),v[5],T.ladeo&&!C.suave?lerp(T.ladeo[0],T.ladeo[1],u)*C.espejo*sm(lo,.2,.8):0];
+    if(C.tr<1){ C.tr=Math.min(1,C.tr+dt/lerp(.62,.3,lo)); const q=ida(C.tr); S=S.map((z,i)=>lerp(C.de[i],z,q)); } const k=C.k*C.k*(3-2*C.k); P=B.map((z,i)=>lerp(z,S[i],k)); C.P=S; C.foco=damp(C.foco,(T.foco||0)*k,5,dt); C.lente=on&&C.k>.98?T.lente||0:0; }
   else { C.foco=damp(C.foco,0,5,dt); C.lente=0; }
-  let [az,el,di,tx,ty,tz,fo]=P; const T=now*.001; if(!calm&&worldKey){ const a=lerp(.35,1,C.k)*G*.42; az+=(Math.sin(T*.43)+.5*Math.sin(T*1.07+1.3))*a; el+=(Math.sin(T*.51+2.)+.4*Math.sin(T*1.31))*a*.5; di*=1-pulso.g*lerp(.003,.014,C.k); }
+  let [az,el,di,tx,ty,tz,fo,ld]=P; const T=now*.001, lk=C.loco*C.k; C.vaiven=damp(C.vaiven,(pulso.n%2?1:-1)*lk,9,dt); if(!calm&&worldKey){ const a=lerp(.35,1,C.k)*G*.42*(1+1.4*lk); az+=C.vaiven*1.3*G; az+=(Math.sin(T*.43)+.5*Math.sin(T*1.07+1.3))*a; el+=(Math.sin(T*.51+2.)+.4*Math.sin(T*1.31))*a*.5; di*=1-pulso.g*(lerp(.003,.014,C.k)+.045*lk); }
   camera.position.copy(desde(az,el,vF)).multiplyScalar(di).add(tF.set(tx,ty,tz)); const lib=1-C.k*.6; camera.position.x+=cam.x*1.6*lib; camera.position.y=Math.max(.35,camera.position.y-cam.y*lib); camera.lookAt(tF);
-  if(C.k>0&&!calm) camera.rotateZ((Math.sin(T*.37)*.5+Math.sin(T*.83+.6)*.25)*C.k*G); const fv=2*Math.atan(Math.tan(FOV*G/2)*fo)/G; if(Math.abs(camera.fov-fv)>1e-4){ camera.fov=fv; camera.updateProjectionMatrix(); } C.di=di;
+  if(C.k>0&&!calm) camera.rotateZ((Math.sin(T*.37)*.5+Math.sin(T*.83+.6)*.25+ld+(C.suave?0:C.vaiven*1.5))*C.k*G); const fv=2*Math.atan(Math.tan(FOV*G/2)*fo)/G; if(Math.abs(camera.fov-fv)>1e-4){ camera.fov=fv; camera.updateProjectionMatrix(); } C.di=di;
   // el telón sigue a la cámara y solo se queda un poco atrás: hay profundidad y nunca se le ven las orillas
   if(C.k>0||C.gira){ C.gira=C.k>0; const az1=Math.atan2(spread.goal.x,spread.goal.z), el1=Math.asin(spread.goal.y), da=az-az1, de=el-el1, r=(q,m)=>q-m*G*Math.tanh(q/(m*2*G)); backdrop.position.copy(tg).lerp(tF,.92); { const q=Math.max(1,fo)*lerp(1,1.05,C.k); backdrop.scale.set(q,q,1); } desde(az1+r(da,3.5),el1+r(de,.9),M.position); backdrop.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(M.position,vF.set(0,0,0),M.up)); }
   if(shake){ camera.position.x+=Math.sin(now*.05)*shake; camera.position.y+=Math.sin(now*.063)*shake; } }

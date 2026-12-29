@@ -80,7 +80,7 @@ Una toma va de `a` a `b`:
 { a: [-20, 0, .9, 0, .2, 1], b: [-6, 0, .7, 0, .4, 1], s: 6, foco: .4, lente: 1 }
 ```
 
-Los números son giro, altura, distancia, a los lados, arriba, lente y, si se quiere, al fondo. Giro y altura son grados que se suman al encuadre; distancia y lente lo multiplican. `s` son los segundos que dura. `cine(true)` prende la cámara y `cine(false)` regresa al encuadre.
+Los números son giro, altura, distancia, a los lados, arriba, lente y, si se quiere, al fondo. Giro y altura son grados que se suman al encuadre; distancia y lente lo multiplican. `s` son los segundos que dura. `ladeo: [a, b]` inclina la cámara, en grados. `cine(true, { loco: .8 })` la hace más movida, de 0 a 1. `cine(true)` prende la cámara y `cine(false)` regresa al encuadre.
 
 `zonas` son los lugares que ocupa lo del centro, `[x, z, medio ancho, medio fondo]`. El pasto, los cerros y las velas los respetan.
 
